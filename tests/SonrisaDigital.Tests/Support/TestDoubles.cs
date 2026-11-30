@@ -170,7 +170,7 @@ internal sealed class FakeHistoriaClinicaService : IHistoriaClinicaService
         CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 
-    public Task CreateConsultaAsync(
+    public Task<int> CreateConsultaAsync(
         ConsultaClinicaFormDto model,
         CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();

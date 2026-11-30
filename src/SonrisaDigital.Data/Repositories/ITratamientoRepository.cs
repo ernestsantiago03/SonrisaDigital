@@ -46,6 +46,12 @@ public interface ITratamientoRepository
 
     Task AddRealizadoAsync(TratamientoRealizado tratamiento, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Ids de los tratamientos del catálogo que ya están registrados como realizados en una
+    /// consulta clínica. Sirve para no duplicarlos al completar la misma consulta.
+    /// </summary>
+    Task<IReadOnlyList<int>> GetTratamientoIdsByConsultaAsync(int consultaId, CancellationToken cancellationToken = default);
+
     // ---------------------------------------------------------------------
     // Catálogos de apoyo para los formularios
     // ---------------------------------------------------------------------

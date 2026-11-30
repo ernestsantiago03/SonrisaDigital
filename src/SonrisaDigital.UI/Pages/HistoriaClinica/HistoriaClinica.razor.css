@@ -164,7 +164,7 @@
 
 .consultation-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 2px 15px 15px; }
 .consultation-body dt { color: #64748b; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-.consultation-body dd { margin: 4px 0 0; color: #1e293b; font-size: 12px; }
+.consultation-body dd { margin: 4px 0 0; color: #1e293b; font-size: 12px; white-space: pre-line; }
 
 /* =========================================================
    Estados vacíos
@@ -215,6 +215,17 @@
 .form-label { color: #475569; font-size: 12px; font-weight: 600; }
 .form-control { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #1e293b; font: inherit; font-size: 13px; outline: none; box-sizing: border-box; resize: vertical; }
 .form-control:focus { border-color: #2563eb; }
+
+/* Plan de tratamiento: selector del catálogo de Tratamientos y chips de lo elegido. */
+.plan-catalog { margin-bottom: 2px; }
+.plan-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border: 1px solid #bae6fd; border-radius: 999px; background: #f0f9ff; color: #0369a1; font-size: 11px; font-weight: 600; line-height: 1.2; }
+.plan-chip-libre { border-color: #e2e8f0; background: #f8fafc; color: #64748b; }
+.plan-chip-libre .plan-chip-remove { color: #94a3b8; }
+.plan-chip-remove { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #0284c7; font-size: 15px; line-height: 1; cursor: pointer; }
+.plan-chip-remove:hover { background: #e0f2fe; color: #0c4a6e; }
+.plan-chip-remove:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.plan-hint { margin: 0; color: #94a3b8; font-size: 11px; }
 
 .alert-error { margin: 12px 24px 0; padding: 10px 14px; border-radius: 6px; background-color: #fee2e2; color: #b91c1c; font-size: 12px; }
 

@@ -44,9 +44,9 @@ public interface IHistoriaClinicaService
     /// Registra una consulta clínica del paciente. Si el paciente todavía no tenía historia
     /// clínica, la crea (la consulta es un dato clínico que la necesita) y deja el movimiento
     /// anotado en la auditoría. El acceso lo decide el permiso del rol (HistoriaClinica.Crear);
-    /// el odontólogo que atendió se elige en la ventana.
+    /// el odontólogo que atendió se elige en la ventana. Devuelve el id de la consulta creada.
     /// </summary>
-    Task CreateConsultaAsync(ConsultaClinicaFormDto model, CancellationToken cancellationToken = default);
+    Task<int> CreateConsultaAsync(ConsultaClinicaFormDto model, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Completa o corrige una consulta que todavía está Abierta (por ejemplo la que se creó

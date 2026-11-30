@@ -5,7 +5,10 @@
 @using SonrisaDigital.Data.Entities
 @using SonrisaDigital.Services.HistoriasClinicas
 @using SonrisaDigital.Services.HistoriasClinicas.DTOs
+@using SonrisaDigital.Services.Tratamientos
+@using TratamientoOpcion = SonrisaDigital.Services.Tratamientos.DTOs.TratamientoOptionDto
 @inject IHistoriaClinicaService HistoriaService
+@inject ITratamientoService TratamientoService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject ILogger<HistoriaClinica> Logger
 
@@ -615,8 +618,53 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label" for="consulta-plan">Plan de tratamiento</label>
-                        <textarea id="consulta-plan" class="form-control" rows="2" @bind="consultaForm.PlanTratamiento" placeholder="Opcional"></textarea>
+                        <span class="form-label" id="consulta-plan-label">Plan de tratamiento</span>
+
+                        @if (tratamientosCatalogo.Count > 0)
+                        {
+                            <select id="consulta-plan-catalogo"
+                                    class="form-control plan-catalog"
+                                    aria-labelledby="consulta-plan-label"
+                                    @bind="tratamientoPlanId"
+                                    @bind:after="AgregarTratamientoAlPlan">
+                                <option value="0">Agregar tratamiento del catálogo…</option>
+                                @foreach (var tratamiento in tratamientosCatalogo)
+                                {
+                                    <option value="@tratamiento.Id">@tratamiento.Nombre</option>
+                                }
+                            </select>
+                        }
+
+                        @if (LineasDelPlan().Length > 0)
+                        {
+                            <div class="plan-chips" aria-label="Tratamientos incluidos en el plan">
+                                @foreach (var linea in LineasDelPlan())
+                                {
+                                    var enCatalogo = BuscarTratamientoDeLinea(linea) is not null;
+                                    <span class="plan-chip @(enCatalogo ? string.Empty : "plan-chip-libre")">
+                                        <span>@linea</span>
+                                        <button type="button"
+                                                class="plan-chip-remove"
+                                                aria-label="Quitar @linea del plan"
+                                                title="Quitar del plan"
+                                                @onclick="() => QuitarLineaDelPlan(linea)">&times;</button>
+                                    </span>
+                                }
+                            </div>
+                        }
+                        else if (tratamientosCatalogo.Count > 0)
+                        {
+                            <p class="plan-hint">Elige uno o más tratamientos del catálogo para armar el plan.</p>
+                        }
+                        else if (catalogoTratamientosDisponible)
+                        {
+                            <p class="plan-hint">El catálogo no tiene tratamientos activos.</p>
+                        }
+                        else
+                        {
+                            <p class="plan-hint">No fue posible consultar el catálogo de tratamientos.</p>
+                        }
+
                         <ValidationMessage For="@(() => consultaForm.PlanTratamiento)" />
                     </div>
 
@@ -672,6 +720,31 @@
     private bool guardandoConsulta;                                       // ¿se está guardando una consulta?
     private bool cerrandoConsulta;                                        // ¿se está cerrando una consulta?
     private string? errorConsulta;                                        // mensaje rojo dentro de la ventana
+
+    // --- Plan de tratamiento: se arma con el catálogo del módulo de Tratamientos ---
+    private List<TratamientoOpcion> tratamientosCatalogo = [];            // tratamientos activos de la clínica
+    private bool catalogoTratamientosDisponible = true;                   // ¿se pudo consultar el catálogo?
+    private int tratamientoPlanId;                                        // tratamiento elegido en el desplegable
+
+    /// <summary>
+    /// Busca en el catálogo el tratamiento cuyo nombre coincide con una línea del plan.
+    /// Devuelve null cuando la línea es texto libre de una consulta antigua.
+    /// </summary>
+    private TratamientoOpcion? BuscarTratamientoDeLinea(string linea) =>
+        tratamientosCatalogo.FirstOrDefault(tratamiento =>
+            string.Equals(tratamiento.Nombre, linea, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Ids de los tratamientos del catálogo incluidos en el plan. Son los que se registran
+    /// como tratamientos realizados al guardar la consulta.
+    /// </summary>
+    private IReadOnlyList<int> TratamientosDelPlanIds() =>
+        LineasDelPlan()
+            .Select(BuscarTratamientoDeLinea)
+            .Where(tratamiento => tratamiento is not null)
+            .Select(tratamiento => tratamiento!.Id)
+            .Distinct()
+            .ToArray();
 
     // --- Modo detalle / edición de la historia general ---
     // Las secciones se identifican con estos dos nombres para saber cuál está abierta.
@@ -989,6 +1062,7 @@
 
         // Paso 1: limpiar errores anteriores y armar el formulario en blanco.
         errorConsulta = null;
+        tratamientoPlanId = 0;
         consultaForm = new ConsultaClinicaFormDto
         {
             PacienteId = model.PacienteId,
@@ -1020,6 +1094,7 @@
         // consulta. El "Id" es lo que le dice al servicio que se está completando una consulta
         // que ya existe (y no creando una nueva).
         errorConsulta = null;
+        tratamientoPlanId = 0;
         consultaForm = new ConsultaClinicaFormDto
         {
             Id = consulta.Id,
@@ -1073,6 +1148,10 @@
                     consultaForm.OdontologoId = vinculado.Value;
                 }
             }
+
+            // Paso 3: catálogo de tratamientos de la clínica para armar el plan.
+            // Si no se puede consultar, el plan conserva lo que ya tuviera la consulta.
+            await CargarCatalogoTratamientosAsync();
         }
         catch (Exception exception)
         {
@@ -1084,6 +1163,75 @@
             errorConsulta = "No fue posible cargar la lista de odontólogos.";
         }
     }
+
+    /// <summary>
+    /// Trae los tratamientos activos del catálogo (módulo de Tratamientos) para ofrecerlos
+    /// en el plan de la consulta. Un fallo de permisos no bloquea la consulta: solo oculta
+    /// el selector y conserva el plan que ya tuviera.
+    /// </summary>
+    private async Task CargarCatalogoTratamientosAsync()
+    {
+        try
+        {
+            tratamientosCatalogo = [.. await TratamientoService.GetTratamientosAsync(soloActivos: true)];
+            catalogoTratamientosDisponible = true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            tratamientosCatalogo = [];
+            catalogoTratamientosDisponible = false;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(
+                exception,
+                "No fue posible cargar el catálogo de tratamientos para el plan de la consulta.");
+
+            tratamientosCatalogo = [];
+            catalogoTratamientosDisponible = false;
+        }
+    }
+
+    /// <summary>
+    /// Agrega al plan el tratamiento elegido en el desplegable del catálogo.
+    /// Se guarda una línea por tratamiento y se evita duplicar el mismo nombre.
+    /// </summary>
+    private void AgregarTratamientoAlPlan()
+    {
+        var tratamiento = tratamientosCatalogo.FirstOrDefault(item => item.Id == tratamientoPlanId);
+        tratamientoPlanId = 0;
+
+        if (tratamiento is null)
+        {
+            return;
+        }
+
+        var lineas = LineasDelPlan().ToList();
+        if (lineas.Any(linea => string.Equals(linea, tratamiento.Nombre, StringComparison.OrdinalIgnoreCase)))
+        {
+            return;
+        }
+
+        lineas.Add(tratamiento.Nombre);
+        consultaForm.PlanTratamiento = string.Join('\n', lineas);
+    }
+
+    /// <summary>
+    /// Quita del plan la línea indicada. Sirve tanto para los tratamientos del catálogo
+    /// como para el texto libre que pudiera venir de una consulta antigua.
+    /// </summary>
+    private void QuitarLineaDelPlan(string linea)
+    {
+        var lineas = LineasDelPlan()
+            .Where(item => !string.Equals(item, linea, StringComparison.OrdinalIgnoreCase));
+
+        consultaForm.PlanTratamiento = string.Join('\n', lineas);
+    }
+
+    /// <summary>Parte el plan en líneas limpias (una por tratamiento o indicación).</summary>
+    private string[] LineasDelPlan() =>
+        (consultaForm.PlanTratamiento ?? string.Empty)
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     /// <summary>Cierra la ventana de la consulta sin guardar nada.</summary>
     private void CerrarModalConsulta()
@@ -1115,24 +1263,34 @@
             var esNueva = consultaForm.Id == 0;
 
             // Paso 3: mandar la consulta al servicio (él valida y graba en la base de datos).
-            if (esNueva)
-            {
-                await HistoriaService.CreateConsultaAsync(consultaForm);
-            }
-            else
+            // Se guarda el id para poder enlazarle los tratamientos realizados del plan.
+            var consultaId = esNueva
+                ? await HistoriaService.CreateConsultaAsync(consultaForm)
+                : consultaForm.Id;
+
+            if (!esNueva)
             {
                 await HistoriaService.UpdateConsultaAsync(consultaForm);
             }
 
-            // Paso 4: cerrar la ventana y recargar la historia para ver la consulta.
+            // Paso 4: los tratamientos del plan quedan registrados como "realizados" de esta
+            // consulta. Si el usuario no tiene permiso, la consulta se guarda igual y se avisa.
+            var avisoTratamientos = await RegistrarTratamientosDelPlanAsync(consultaId);
+
+            // Paso 5: cerrar la ventana y recargar la historia para ver la consulta.
             mostrarModalConsulta = false;
             await LoadAsync();
 
-            // Paso 5: quedarse en la pestaña de consultas y avisar de lo que se hizo.
+            // Paso 6: quedarse en la pestaña de consultas y avisar de lo que se hizo.
             tabActiva = "consultas";
             successMessage = esNueva
                 ? "La consulta clínica se registró correctamente."
                 : "La consulta clínica se completó correctamente.";
+
+            if (!string.IsNullOrWhiteSpace(avisoTratamientos))
+            {
+                successMessage = $"{successMessage} {avisoTratamientos}";
+            }
         }
         catch (InvalidOperationException exception)
         {
@@ -1151,8 +1309,52 @@
         }
         finally
         {
-            // Paso 5: se haya guardado o no, se apaga el "Guardando...".
+            // Paso 7: se haya guardado o no, se apaga el "Guardando...".
             guardandoConsulta = false;
+        }
+    }
+
+    /// <summary>
+    /// Registra como tratamientos realizados los tratamientos del catálogo que quedaron en el
+    /// plan. Devuelve un aviso para la pantalla cuando no se pudieron registrar, o null si
+    /// todo salió bien (o si el plan no tenía tratamientos del catálogo).
+    /// </summary>
+    private async Task<string?> RegistrarTratamientosDelPlanAsync(int consultaId)
+    {
+        var tratamientoIds = TratamientosDelPlanIds();
+        if (tratamientoIds.Count == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            var registrados = await TratamientoService.RegistrarRealizadosDeConsultaAsync(
+                consultaId,
+                consultaForm.PacienteId,
+                consultaForm.OdontologoId,
+                consultaForm.Fecha,
+                tratamientoIds);
+
+            return registrados switch
+            {
+                0 => null,
+                1 => "También se registró 1 tratamiento realizado del plan.",
+                _ => $"También se registraron {registrados} tratamientos realizados del plan."
+            };
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return "Los tratamientos del plan no se registraron porque no tienes permiso para crear tratamientos.";
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(
+                exception,
+                "No fue posible registrar los tratamientos del plan de la consulta {ConsultaId}.",
+                consultaId);
+
+            return "La consulta se guardó, pero no fue posible registrar los tratamientos del plan.";
         }
     }
 

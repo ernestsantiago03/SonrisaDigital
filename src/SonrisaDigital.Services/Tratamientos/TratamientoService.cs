@@ -394,6 +394,59 @@ public sealed class TratamientoService(
         return creado!.Id;
     }
 
+    public async Task<int> RegistrarRealizadosDeConsultaAsync(
+        int consultaId,
+        int pacienteId,
+        int odontologoId,
+        DateOnly fecha,
+        IReadOnlyCollection<int> tratamientoIds,
+        CancellationToken cancellationToken = default)
+    {
+        await authorizationService.AsegurarPermisoAsync(currentUserService, "Tratamientos.Crear", "No tienes permiso para registrar tratamientos.");
+
+        if (consultaId <= 0 || tratamientoIds.Count == 0)
+        {
+            return 0;
+        }
+
+        // Si la consulta ya tiene tratamientos registrados (por ejemplo al completarla),
+        // se omiten para no crear filas duplicadas.
+        var yaRegistrados = await repository.GetTratamientoIdsByConsultaAsync(consultaId, cancellationToken);
+
+        var nuevos = tratamientoIds
+            .Where(id => id > 0)
+            .Distinct()
+            .Except(yaRegistrados)
+            .ToList();
+
+        var registrados = 0;
+        foreach (var tratamientoId in nuevos)
+        {
+            // Se usa el precio vigente del catálogo, no el que tenía la pantalla al abrirse.
+            var tratamiento = await repository.GetByIdAsync(tratamientoId, cancellationToken);
+            if (tratamiento is null || tratamiento.Estado != EstadoRegistro.Activo)
+            {
+                continue;
+            }
+
+            await CreateRealizadoAsync(
+                new TratamientoRealizadoFormDto
+                {
+                    PacienteId = pacienteId,
+                    TratamientoId = tratamientoId,
+                    OdontologoId = odontologoId,
+                    ConsultaId = consultaId,
+                    Fecha = fecha,
+                    Precio = tratamiento.PrecioBase
+                },
+                cancellationToken);
+
+            registrados++;
+        }
+
+        return registrados;
+    }
+
     public async Task UpdateRealizadoAsync(
         TratamientoRealizadoFormDto model,
         CancellationToken cancellationToken = default)

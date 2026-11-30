@@ -25,6 +25,7 @@ test.describe('Segundo factor obligatorio del Dueño', () => {
     await expect(page).toHaveURL(/\/seguridad\/mfa$/);
 
     await esperarBlazor(page);
+    await page.getByRole('button', { name: 'Gestión' }).click();
     await page.locator('a[href="/pacientes"]').click();
     await page.waitForTimeout(1500);
     await expect(page).toHaveURL(/\/seguridad\/mfa$/);

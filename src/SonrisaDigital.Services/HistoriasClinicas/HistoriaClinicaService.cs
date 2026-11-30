@@ -272,7 +272,7 @@ public sealed class HistoriaClinicaService(
     /// todavía no tiene historia, aquí SÍ se crea una: la consulta ya es un dato clínico,
     /// no es una historia "vacía" inventada.
     /// </summary>
-    public async Task CreateConsultaAsync(
+    public async Task<int> CreateConsultaAsync(
         ConsultaClinicaFormDto model,
         CancellationToken cancellationToken = default)
     {
@@ -329,6 +329,8 @@ public sealed class HistoriaClinicaService(
             consulta.Id,
             $"Registró una consulta clínica del paciente: {nombrePaciente}",
             cancellationToken);
+
+        return consulta.Id;
     }
 
     /// <summary>
