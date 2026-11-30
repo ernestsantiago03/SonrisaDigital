@@ -8,18 +8,206 @@ html, body { min-height: 100%; margin: 0; }
 body { font-family: 'Segoe UI', Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; }
 
-/* Main navigation is global because NavLink renders the anchor element itself. */
-.app-sidebar .sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 10px 14px; }
-.app-sidebar .nav-section { display: flex; align-items: center; gap: 8px; margin: 13px 8px 6px; color: #64748b; font-size: 9px; font-weight: 700; letter-spacing: .11em; line-height: 1.2; text-transform: uppercase; }
-.app-sidebar .nav-section:first-child { margin-top: 0; }
-.app-sidebar .nav-section::after { height: 1px; flex: 1; background: #334155; content: ""; opacity: .7; }
+/* ---------------------------------------------------------------------------
+   Navegación lateral · acordeón
+   Es global porque NavLink renderiza el <a> y el CSS aislado del layout no
+   alcanza los elementos generados por el componente.
+   --------------------------------------------------------------------------- */
+.app-sidebar .sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 12px 18px;
+    scrollbar-color: #334155 transparent;
+    scrollbar-width: thin;
+}
+
+.app-sidebar .sidebar-nav::-webkit-scrollbar { width: 6px; }
+.app-sidebar .sidebar-nav::-webkit-scrollbar-thumb { border-radius: 999px; background: #334155; }
+
+/* Enlaces (Inicio y los de cada grupo). */
 .app-sidebar a.nav-item,
-.app-sidebar a.nav-item:visited { position: relative; display: flex; align-items: center; gap: 10px; min-height: 34px; margin: 2px 0; padding: 7px 10px 7px 12px; border: 1px solid transparent; border-radius: 5px; color: #94a3b8; font-size: 12px; font-weight: 500; line-height: 1.2; text-decoration: none; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
-.app-sidebar a.nav-item:hover { background: #273548; border-color: #3b4a60; color: #f1f5f9; text-decoration: none; }
-.app-sidebar a.nav-item.active { background: #334155; border-color: #475569; color: #f8fafc; box-shadow: inset 3px 0 0 #60a5fa; }
-.app-sidebar .nav-icon { width: 18px; color: #64748b; text-align: center; font-size: 13px; line-height: 1; }
-.app-sidebar a.nav-item:hover .nav-icon,
-.app-sidebar a.nav-item.active .nav-icon { color: #93c5fd; }
+.app-sidebar a.nav-item:visited {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 38px;
+    margin: 2px 0;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #94a3b8;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.app-sidebar a.nav-item:hover {
+    background: rgba(148, 163, 184, .10);
+    border-color: rgba(148, 163, 184, .14);
+    color: #f1f5f9;
+    text-decoration: none;
+}
+
+.app-sidebar a.nav-item:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 1px;
+}
+
+.app-sidebar a.nav-item.active {
+    background: linear-gradient(90deg, rgba(14, 165, 233, .22), rgba(14, 165, 233, .06));
+    border-color: rgba(56, 189, 248, .28);
+    color: #f8fafc;
+    box-shadow: inset 3px 0 0 #38bdf8;
+}
+
+.app-sidebar .nav-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Inicio queda separado de los grupos plegables. */
+.app-sidebar .sidebar-nav > a.nav-item { margin-bottom: 8px; }
+
+/* Iconos: fichas redondeadas con trazo fino y color heredado. */
+.app-sidebar .nav-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, .10);
+    color: #94a3b8;
+    transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.app-sidebar .nav-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.app-sidebar a.nav-item:hover .nav-icon {
+    background: rgba(148, 163, 184, .18);
+    color: #e2e8f0;
+}
+
+.app-sidebar a.nav-item.active .nav-icon {
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(14, 165, 233, .35);
+}
+
+/* Cabeceras y paneles del acordeón. */
+.app-sidebar .nav-group { margin: 1px 0; }
+.app-sidebar .nav-group + .nav-group { margin-top: 3px; }
+
+.app-sidebar .nav-group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    line-height: 1.2;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.app-sidebar .nav-group-header:hover { background: rgba(148, 163, 184, .08); color: #cbd5e1; }
+.app-sidebar .nav-group-header:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.app-sidebar .nav-group.is-open > .nav-group-header { color: #94a3b8; }
+
+.app-sidebar .nav-group-title { flex: 1; }
+
+.app-sidebar .nav-chevron {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: .6;
+    transition: transform 220ms cubic-bezier(.4, 0, .2, 1), opacity 140ms ease;
+}
+
+.app-sidebar .nav-group.is-open .nav-chevron { transform: rotate(180deg); opacity: 1; }
+
+.app-sidebar .nav-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 220ms cubic-bezier(.4, 0, .2, 1), visibility 0s linear 220ms;
+}
+
+.app-sidebar .nav-group.is-open .nav-panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 220ms cubic-bezier(.4, 0, .2, 1), visibility 0s;
+}
+
+.app-sidebar .nav-panel-inner { min-height: 0; overflow: hidden; }
+
+/* Tablet horizontal: riel de iconos. Los grupos se muestran siempre abiertos. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .app-sidebar:not(.is-open) .nav-group-header {
+        display: none;
+    }
+
+    .app-sidebar:not(.is-open) .nav-panel {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition: none;
+    }
+
+    .app-sidebar:not(.is-open) .nav-panel-inner { overflow: visible; }
+
+    .app-sidebar:not(.is-open) a.nav-item {
+        justify-content: center;
+        gap: 0;
+        min-height: 44px;
+        padding: 6px;
+    }
+
+    .app-sidebar:not(.is-open) .nav-label { display: none; }
+
+    .app-sidebar:not(.is-open) .nav-icon {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
+    }
+
+    .app-sidebar:not(.is-open) .nav-icon svg { width: 18px; height: 18px; }
+
+    .app-sidebar:not(.is-open) a.nav-item.active {
+        background: rgba(14, 165, 233, .18);
+        box-shadow: none;
+    }
+}
+
+@media (pointer: coarse) {
+    .app-sidebar a.nav-item { min-height: 46px; }
+}
 .valid.modified:not([type=checkbox]) {
     outline: 1px solid #26b050;
 }

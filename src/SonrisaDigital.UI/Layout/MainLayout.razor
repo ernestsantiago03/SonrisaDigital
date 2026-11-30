@@ -1,4 +1,4 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 @implements IDisposable
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Identity
@@ -15,12 +15,104 @@
 @using SonrisaDigital.UI.Services
 
 <div class="app-shell">
+    @* Sprite de iconos: se define una sola vez y cada enlace lo referencia con <use>. *@
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-inicio" viewBox="0 0 24 24">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.6V21h14V9.6" />
+            <path d="M9.5 21v-6.5h5V21" />
+        </symbol>
+        <symbol id="i-pacientes" viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </symbol>
+        <symbol id="i-odontologos" viewBox="0 0 24 24">
+            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
+            <path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4" />
+            <circle cx="20" cy="10" r="2" />
+        </symbol>
+        <symbol id="i-citas" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="17" rx="2" />
+            <path d="M8 2v4M16 2v4M3 10h18" />
+            <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" />
+        </symbol>
+        <symbol id="i-historia" viewBox="0 0 24 24">
+            <rect x="8" y="2" width="8" height="4" rx="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="M8 11h8M8 15h5" />
+        </symbol>
+        <symbol id="i-odontograma" viewBox="0 0 24 24">
+            <path d="M12 6C10.8 4.6 8.9 4 7.4 4.9C5.7 5.9 5.1 8.1 5.5 10C5.8 11.5 6.3 13.1 6.6 14.8C6.8 16 7 17.2 7.4 18.3C7.6 18.9 8.2 19.1 8.6 18.6C9.2 17.9 9.5 16.9 9.7 16C9.9 15.2 10.2 14.6 10.9 14.6H13.1C13.8 14.6 14.1 15.2 14.3 16C14.5 16.9 14.8 17.9 15.4 18.6C15.8 19.1 16.4 18.9 16.6 18.3C17 17.2 17.2 16 17.4 14.8C17.7 13.1 18.2 11.5 18.5 10C18.9 8.1 18.3 5.9 16.6 4.9C15.1 4 13.2 4.6 12 6Z" />
+        </symbol>
+        <symbol id="i-tratamientos" viewBox="0 0 24 24">
+            <rect x="8" y="2" width="8" height="4" rx="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="M12 11v6M9 14h6" />
+        </symbol>
+        <symbol id="i-pagos" viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="2.5" />
+            <path d="M2 10h20" />
+            <path d="M6 15h4" />
+        </symbol>
+        <symbol id="i-usuarios" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+        </symbol>
+        <symbol id="i-roles" viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5.5L12 2 4 5.5V12c0 6 8 10 8 10Z" />
+            <path d="m9 11.5 2 2 4-4" />
+        </symbol>
+        <symbol id="i-auditoria" viewBox="0 0 24 24">
+            <path d="M10 6h11M10 12h11M10 18h11" />
+            <path d="m3 6 1.5 1.5L7 5" />
+            <path d="m3 12 1.5 1.5L7 11" />
+            <path d="m3 18 1.5 1.5L7 17" />
+        </symbol>
+        <symbol id="i-reportes" viewBox="0 0 24 24">
+            <path d="M3 3v18h18" />
+            <path d="M7 17v-5M12 17V7M17 17v-8" />
+        </symbol>
+        <symbol id="i-clinicas" viewBox="0 0 24 24">
+            <path d="M3 21h18" />
+            <path d="M5 21V7l7-4 7 4v14" />
+            <path d="M9 9h1.5M13.5 9H15M9 13h1.5M13.5 13H15M9 17h1.5M13.5 17H15" />
+        </symbol>
+        <symbol id="i-acerca" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M12 16.5V11M12 7.5h.01" />
+        </symbol>
+        <symbol id="i-cuenta" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" />
+            <circle cx="12" cy="10" r="3.2" />
+            <path d="M6.4 18.8a6.6 6.6 0 0 1 11.2 0" />
+        </symbol>
+        <symbol id="i-ayuda" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" />
+            <circle cx="12" cy="12" r="3.5" />
+            <path d="m5.3 5.3 4.3 4.3M14.4 14.4l4.3 4.3M14.4 9.6l4.3-4.3M5.3 18.7l4.3-4.3" />
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24">
+            <path d="m6 9 6 6 6-6" />
+        </symbol>
+        <symbol id="i-plegar" viewBox="0 0 24 24">
+            <path d="m13 17-5-5 5-5M19 17l-5-5 5-5" />
+        </symbol>
+        <symbol id="i-salir" viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="m16 17 5-5-5-5M21 12H9" />
+        </symbol>
+    </svg>
+
     <aside id="app-sidebar" class="app-sidebar @(sidebarOpen ? "is-open" : "")">
         <div class="sidebar-brand">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <path d="M9.5 10.5c0-.8.7-1.5 1.5-1.5h2c.8 0 1.5.7 1.5 1.5v1.5c0 .8-.7 1.5-1.5 1.5h-2c-.8 0-1.5-.7-1.5-1.5v-1.5z"></path>
-            </svg>
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="M9.5 10.5c0-.8.7-1.5 1.5-1.5h2c.8 0 1.5.7 1.5 1.5v1.5c0 .8-.7 1.5-1.5 1.5h-2c-.8 0-1.5-.7-1.5-1.5v-1.5z"></path>
+                </svg>
+            </span>
             <div>
                 <strong>Sonrisa Digital</strong>
                 <span>Sistema de gestión</span>
@@ -31,7 +123,7 @@
                 class="rail-collapse"
                 @onclick="CloseSidebar"
                 aria-label="Contraer navegación">
-            <span aria-hidden="true">«</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plegar" /></svg>
         </button>
 
         @if (EsDueno)
@@ -53,103 +145,46 @@
         }
 
         <nav class="sidebar-nav" aria-label="Navegación principal">
-            <span class="nav-section">General</span>
             <NavLink href="/" Match="NavLinkMatch.All" class="nav-item" title="Inicio">
-                <span class="nav-icon">▦</span>
-                Inicio
+                <span class="nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><use href="#i-inicio" /></svg>
+                </span>
+                <span class="nav-label">Inicio</span>
             </NavLink>
 
-            @if (HasPermission("Pacientes.Ver") || HasPermission("Odontologos.Ver") || HasPermission("Citas.Ver"))
+            @foreach (var grupo in GruposVisibles)
             {
-                <span class="nav-section">Gestión</span>
-                @if (HasPermission("Pacientes.Ver"))
-                {
-                    <NavLink href="/pacientes" class="nav-item" title="Pacientes"><span class="nav-icon">◉</span>Pacientes</NavLink>
-                }
-                @if (HasPermission("Odontologos.Ver"))
-                {
-                    <NavLink href="/odontologo" class="nav-item" title="Odontólogos"><span class="nav-icon">✚</span>Odontólogos</NavLink>
-                }
-                @if (HasPermission("Citas.Ver"))
-                {
-                    <NavLink href="/cita" class="nav-item" title="Citas"><span class="nav-icon">□</span>Citas</NavLink>
-                }
-            }
+                var abierto = GrupoAbierto(grupo.Clave);
 
-            @if (HasPermission("HistoriaClinica.Ver") || HasPermission("Odontograma.Ver") || HasPermission("Tratamientos.Ver"))
-            {
-                <span class="nav-section">Clínica</span>
-                @if (HasPermission("HistoriaClinica.Ver"))
-                {
-                    <NavLink href="/historia-clinica" class="nav-item" title="Historia clínica"><span class="nav-icon">▤</span>Historia clínica</NavLink>
-                }
-                @if (HasPermission("Odontograma.Ver"))
-                {
-                    <NavLink href="/odontograma" class="nav-item" title="Odontograma"><span class="nav-icon">◌</span>Odontograma</NavLink>
-                }
-                @if (HasPermission("Tratamientos.Ver"))
-                {
-                    <NavLink href="/tratamientos" class="nav-item" title="Tratamientos"><span class="nav-icon">✥</span>Tratamientos</NavLink>
-                }
-            }
+                <div class="nav-group @(abierto ? "is-open" : "")">
+                    <button type="button"
+                            class="nav-group-header"
+                            @onclick="() => AlternarGrupo(grupo.Clave)"
+                            aria-expanded="@(abierto ? "true" : "false")"
+                            aria-controls="nav-grupo-@grupo.Clave">
+                        <span class="nav-group-title">@grupo.Titulo</span>
+                        <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron" /></svg>
+                    </button>
 
-            @if (HasPermission("Pagos.Ver"))
-            {
-                <span class="nav-section">Finanzas</span>
-                <NavLink href="/pagos" class="nav-item" title="Pagos"><span class="nav-icon">¤</span>Pagos</NavLink>
+                    <div id="nav-grupo-@grupo.Clave"
+                         class="nav-panel"
+                         role="region"
+                         aria-label="@grupo.Titulo"
+                         aria-hidden="@(abierto ? null : "true")">
+                        <div class="nav-panel-inner">
+                            @foreach (var enlace in grupo.Enlaces)
+                            {
+                                <NavLink href="@enlace.Href" class="nav-item" title="@enlace.Etiqueta">
+                                    <span class="nav-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24"><use href="@("#" + enlace.Icono)" /></svg>
+                                    </span>
+                                    <span class="nav-label">@enlace.Etiqueta</span>
+                                </NavLink>
+                            }
+                        </div>
+                    </div>
+                </div>
             }
-
-            @if (HasPermission("Usuarios.Ver") || HasPermission("Roles.Ver"))
-            {
-                <span class="nav-section">Administración</span>
-                @if (HasPermission("Usuarios.Ver"))
-                {
-                    <NavLink href="/usuarios" class="nav-item" title="Usuarios"><span class="nav-icon">◎</span>Usuarios</NavLink>
-                }
-                @if (HasPermission("Roles.Ver"))
-                {
-                    <NavLink href="/roles" class="nav-item" title="Roles y permisos"><span class="nav-icon">⚿</span>Roles y permisos</NavLink>
-                }
-            }
-
-            @if (HasPermission("Auditoria.Ver") || HasPermission("Reportes.Ver"))
-            {
-                <span class="nav-section">Transversal</span>
-                @if (HasPermission("Auditoria.Ver"))
-                {
-                    <NavLink href="/auditoria" class="nav-item" title="Auditoría"><span class="nav-icon">≡</span>Auditoría</NavLink>
-                }
-                @if (HasPermission("Reportes.Ver"))
-                {
-                    <NavLink href="/reportes" class="nav-item" title="Reportes"><span class="nav-icon">▥</span>Reportes</NavLink>
-
-                }
-            }
-
-            @* --- SECCIÓN DE CONFIGURACIÓN  --- *@
-            <span class="nav-section">Información</span>
-            @if (HasPermission("Clinicas.Ver"))
-            {
-                <NavLink href="/clinicas" class="nav-item" title="Clínicas"><span class="nav-icon">▥</span>Clínicas</NavLink>
-            }
-            <NavLink href="/acercaDe" class="nav-item" title="Acerca de">
-                <span class="nav-icon">⌸</span>
-                Acerca de
-            </NavLink>
-            @if (EsDueno)
-            {
-                <NavLink href="/seguridad/cuenta" class="nav-item" title="Mi cuenta">
-                    <span class="nav-icon">⚿</span>
-                    Mi cuenta
-                </NavLink>
-            }
-
-            @* --- SECCIÓN DE AYUDA --- *@
-            <span class="nav-section"> Ayuda </span>
-            <NavLink href="/centro-ayuda" class="nav-item" title="Centro de Ayudas">
-                    <span class="nav-icon">❓</span>
-                    Centro de Ayudas
-                </NavLink>
         </nav>
 
         <div class="sidebar-user">
@@ -161,7 +196,9 @@
             @* Logout por POST: evita CSRF. El token antiforgery se incluye automáticamente. *@
             <form method="post" action="/account/logout" class="logout-form">
                 <AntiforgeryToken />
-                <button type="submit" class="logout-button" aria-label="Cerrar sesión" title="Cerrar sesión">↪</button>
+                <button type="submit" class="logout-button" aria-label="Cerrar sesión" title="Cerrar sesión">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-salir" /></svg>
+                </button>
             </form>
         </div>
     </aside>
@@ -172,28 +209,6 @@
     }
 
     <div class="app-main">
-        <header class="app-header">
-            <button type="button"
-                    class="menu-button"
-                    @onclick="ToggleSidebar"
-                    aria-label="@(sidebarOpen ? "Cerrar navegación" : "Abrir navegación")"
-                    aria-expanded="@(sidebarOpen ? "true" : "false")"
-                    aria-controls="app-sidebar">
-                <span aria-hidden="true">☰</span>
-            </button>
-
-            <span class="header-title">@CurrentTitle</span>
-
-            <div class="header-actions">
-                <div class="header-user">
-                    <div class="header-user-copy">
-                        <strong>@UserName</strong>
-                        <span>@UserRole</span>
-                    </div>
-                    <span class="avatar avatar-small header-avatar" aria-hidden="true">@UserInitials</span>
-                </div>
-            </div>
-        </header>
 
         @if (avisoSuscripcion is not null)
         {
@@ -253,24 +268,101 @@
         ("error", "Error")
     ];
 
-    private string CurrentTitle
+    // El menú se describe como datos: cada enlace declara su permiso y así el
+    // acordeón solo muestra los grupos que el usuario puede usar.
+    private sealed record EnlaceNavegacion(
+        string Etiqueta,
+        string Href,
+        string Icono,
+        string? Permiso = null,
+        bool SoloDueno = false);
+
+    private sealed record GrupoNavegacion(string Clave, string Titulo, EnlaceNavegacion[] Enlaces);
+
+    private static readonly GrupoNavegacion[] GruposNavegacion =
+    [
+        new("gestion", "Gestión",
+        [
+            new("Pacientes", "/pacientes", "i-pacientes", "Pacientes.Ver"),
+            new("Odontólogos", "/odontologo", "i-odontologos", "Odontologos.Ver"),
+            new("Citas", "/cita", "i-citas", "Citas.Ver")
+        ]),
+        new("clinica", "Clínica",
+        [
+            new("Historia clínica", "/historia-clinica", "i-historia", "HistoriaClinica.Ver"),
+            new("Odontograma", "/odontograma", "i-odontograma", "Odontograma.Ver"),
+            new("Tratamientos", "/tratamientos", "i-tratamientos", "Tratamientos.Ver")
+        ]),
+        new("finanzas", "Finanzas",
+        [
+            new("Pagos", "/pagos", "i-pagos", "Pagos.Ver")
+        ]),
+        new("administracion", "Administración",
+        [
+            new("Usuarios", "/usuarios", "i-usuarios", "Usuarios.Ver"),
+            new("Roles y permisos", "/roles", "i-roles", "Roles.Ver")
+        ]),
+        new("transversal", "Transversal",
+        [
+            new("Auditoría", "/auditoria", "i-auditoria", "Auditoria.Ver"),
+            new("Reportes", "/reportes", "i-reportes", "Reportes.Ver")
+        ]),
+        new("informacion", "Información",
+        [
+            new("Clínicas", "/clinicas", "i-clinicas", "Clinicas.Ver"),
+            new("Acerca de", "/acercaDe", "i-acerca"),
+            new("Mi cuenta", "/seguridad/cuenta", "i-cuenta", SoloDueno: true)
+        ]),
+        new("ayuda", "Ayuda",
+        [
+            new("Centro de Ayudas", "/centro-ayuda", "i-ayuda")
+        ])
+    ];
+
+    // Grupos con estado de apertura recordado mientras dure el circuito.
+    private readonly HashSet<string> gruposAbiertos = new(StringComparer.OrdinalIgnoreCase);
+
+    private IReadOnlyList<GrupoNavegacion> GruposVisibles =>
+        GruposNavegacion
+            .Select(grupo => grupo with { Enlaces = grupo.Enlaces.Where(EnlaceVisible).ToArray() })
+            .Where(grupo => grupo.Enlaces.Length > 0)
+            .ToArray();
+
+    private bool EnlaceVisible(EnlaceNavegacion enlace) =>
+        (!enlace.SoloDueno || EsDueno)
+        && (enlace.Permiso is null || HasPermission(enlace.Permiso));
+
+    private bool GrupoAbierto(string clave) => gruposAbiertos.Contains(clave);
+
+    private void AlternarGrupo(string clave)
     {
-        get
+        if (!gruposAbiertos.Add(clave))
         {
-            var ruta = RutaActual();
-
-            if (ruta.Length == 0)
-            {
-                return "Inicio";
-            }
-
-            return TitulosPorRuta
-                .Where(candidato => CoincideSegmento(ruta, candidato.Segmento))
-                .OrderByDescending(candidato => candidato.Segmento.Length)
-                .Select(candidato => candidato.Titulo)
-                .FirstOrDefault()
-                ?? "Sonrisa Digital";
+            gruposAbiertos.Remove(clave);
         }
+    }
+
+    // Al entrar en un módulo se despliega su grupo para que el enlace activo quede visible.
+    private void AbrirGrupoActivo()
+    {
+        var ruta = RutaActual();
+
+        foreach (var grupo in GruposVisibles)
+        {
+            if (grupo.Enlaces.Any(enlace => EnlaceActivo(enlace, ruta)))
+            {
+                gruposAbiertos.Add(grupo.Clave);
+            }
+        }
+    }
+
+    private static bool EnlaceActivo(EnlaceNavegacion enlace, string ruta)
+    {
+        var segmento = enlace.Href.Trim('/');
+
+        return segmento.Length == 0
+            ? ruta.Length == 0
+            : CoincideSegmento(ruta, segmento);
     }
 
     // ToBaseRelativePath conserva la query y el fragmento: sin quitarlos,
@@ -475,6 +567,8 @@
             avisoCargadoParaUsuario = usuarioId;
         }
 
+        AbrirGrupoActivo();
+
         // El Dueño espera a que OnAfterRender restaure la clínica elegida antes
         // de renderizar la página. Los demás usuarios no dependen del selector.
         if (!EsDueno)
@@ -567,4 +661,3 @@
         return string.Concat(parts.Take(2).Select(part => char.ToUpperInvariant(part[0])));
     }
 }
-
