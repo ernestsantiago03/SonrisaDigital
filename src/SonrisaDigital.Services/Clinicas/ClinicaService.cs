@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SonrisaDigital.Data;
 using SonrisaDigital.Data.Entities;
 using SonrisaDigital.Data.Suscripciones;
+using SonrisaDigital.Data.Tenancy;
 using SonrisaDigital.Services.Auditoria;
 using SonrisaDigital.Services.Autenticacion;
 using SonrisaDigital.Services.Autorizacion;
@@ -13,6 +14,7 @@ namespace SonrisaDigital.Services.Clinicas;
 
 public sealed class ClinicaService(
     ApplicationDbContext dbContext,
+    DbContextOptions<ApplicationDbContext> options,
     IAuditoriaService auditoriaService,
     ICurrentUserService currentUserService,
     IAuthorizationService authorizationService) : IClinicaService
@@ -28,8 +30,12 @@ public sealed class ClinicaService(
     {
         await authorizationService.AsegurarPermisoAsync(currentUserService, "Clinicas.Ver", "No tienes permiso para consultar clínicas.");
 
+        // Usa su propio DbContext: el del circuito lo usa el layout al cargar la página, y un
+        // DbContext no admite dos consultas a la vez (mismo criterio que SelectorClinicasService).
+        await using var db = new ApplicationDbContext(options, SinClinica.Instancia);
+
         var hoy = ReglaSuscripcion.Hoy();
-        var clinicas = await dbContext.Clinicas
+        var clinicas = await db.Clinicas
             .AsNoTracking()
             .OrderBy(clinic => clinic.Nombre)
             .ThenBy(clinic => clinic.Id)
