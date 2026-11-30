@@ -1,99 +1,110 @@
 ﻿@page "/centro-ayuda/modulos-del-sistema"
 
-<!-- Módulos del sistema -->
-<section class="help-section">
+<PageTitle>Módulos del sistema · Sonrisa Digital</PageTitle>
 
-    <div class="help-section-header">
-        <div>
-            <h2>Módulos del sistema</h2>
-            <p>
-                Estos son los módulos disponibles en Sonrisa Digital. La
-                visibilidad de cada uno depende de los permisos de tu rol.
-            </p>
-        </div>
+<div class="help-page">
+
+    <section class="help-hero">
+        <a class="help-hero-back" href="/centro-ayuda">← Centro de Ayuda</a>
+        <h1>Módulos del sistema</h1>
+        <p>
+            Sonrisa Digital reúne en un mismo lugar la gestión de pacientes, la atención clínica y la facturación.
+            Cada módulo se muestra según los permisos de tu rol.
+        </p>
+    </section>
+
+    <div class="help-module-grid">
+
+        <article class="help-module">
+            <div class="help-module-head">
+                <span class="help-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-inicio" /></svg></span>
+                <h3>Inicio</h3>
+            </div>
+            <p>Panel con los indicadores de pacientes y odontólogos activos, las citas del día, las próximas citas, los cobros del mes y el saldo pendiente.</p>
+            <div class="help-perms"><span class="help-perm">Siempre visible</span></div>
+        </article>
+
+        <article class="help-module">
+            <div class="help-module-head">
+                <span class="help-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pacientes" /></svg></span>
+                <h3>Pacientes</h3>
+            </div>
+            <p>Registro, búsqueda, edición y ficha del paciente. Incluye tipo de sangre, alergias y activación o desactivación.</p>
+            <div class="help-perms"><span class="help-perm">Pacientes.Ver</span></div>
+        </article>
+
+        <article class="help-module">
+            <div class="help-module-head">
+                <span class="help-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-odontologos" /></svg></span>
+                <h3>Odontólogos</h3>
+            </div>
+            <p>Administración de los profesionales: licencia, especialidad, teléfono, correo y estado.</p>
+            <div class="help-perms"><span class="help-perm">Odontologos.Ver</span></div>
+        </article>
+
+        <article class="help-module">
+            <div class="help-module-head">
+                <span class="help-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-citas" /></svg></span>
+                <h3>Citas</h3>
+            </div>
+            <p>Programación, edición, cancelación y atención de citas. Al marcar una cita como atendida se crea su consulta clínica.</p>
+            <div class="help-perms"><span class="help-perm">Citas.Ver</span></div>
+        </article>
+
+        <article class="help-module">
+            <div class="help-module-head">
+                <span class="help-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-historia" /></svg></span>
+                <h3>Historia clínica</h3>
+            </div>
+            <p>Antecedentes médicos y odontológicos, y consultas clínicas con diagnóstico y plan de tratamiento.</p>
+            <div class="help-perms"><span class="help-perm">HistoriaClinica.Ver</span></div>
+        </article>
+
+        <article class="help-module">
+            <div class="help-module-head">
+                <span class="help-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-odontograma" /></svg></span>
+                <h3>Odontograma</h3>
+            </div>
+            <p>Estado de las 32 piezas dentales con numeración FDI, observaciones y registro de última modificación.</p>
+            <div class="help-perms"><span class="help-perm">Odontograma.Ver</span></div>
+        </article>
+
+        <article class="help-module">
+            <div class="help-module-head">
+                <span class="help-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-tratamientos" /></svg></span>
+                <h3>Tratamientos</h3>
+            </div>
+            <p>Catálogo de servicios y registro de tratamientos realizados, con pieza dental, precio y estado.</p>
+            <div class="help-perms"><span class="help-perm">Tratamientos.Ver</span></div>
+        </article>
+
+        <article class="help-module">
+            <div class="help-module-head">
+                <span class="help-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pagos" /></svg></span>
+                <h3>Pagos</h3>
+            </div>
+            <p>Registro de pagos por tratamiento, control de saldos e historial. No permite pagar más que el saldo pendiente.</p>
+            <div class="help-perms"><span class="help-perm">Pagos.Ver</span></div>
+        </article>
+
+        <article class="help-module">
+            <div class="help-module-head">
+                <span class="help-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-reportes" /></svg></span>
+                <h3>Reportes</h3>
+            </div>
+            <p>Reportes de citas, pacientes atendidos, tratamientos y pagos, con períodos, filtros y exportación a PDF.</p>
+            <div class="help-perms"><span class="help-perm">Reportes.Ver</span></div>
+        </article>
+
     </div>
 
-    <div class="faq-list">
-
-        <div class="faq-item">
-            <h3>Dashboard (Inicio)</h3>
-            <p>
-                Muestra indicadores de pacientes y odontólogos activos,
-                citas del día, próximas citas, cobros del mes y saldo pendiente.
-                También incluye accesos rápidos según los permisos del usuario.
-            </p>
-        </div>
-
-        <div class="faq-item">
-            <h3>Pacientes</h3>
-            <p>
-                Registro, búsqueda, edición, ficha del paciente y
-                activación/desactivación. Incluye tipo de sangre y alergias.
-            </p>
-        </div>
-
-        <div class="faq-item">
-            <h3>Odontólogos</h3>
-            <p>
-                Administración de los profesionales: licencia, especialidad,
-                teléfono, correo y estado.
-            </p>
-        </div>
-
-        <div class="faq-item">
-            <h3>Citas</h3>
-            <p>
-                Programación, edición, cancelación y atención de citas.
-                Al marcar una cita como Atendida se crea su consulta clínica.
-            </p>
-        </div>
-
-        <div class="faq-item">
-            <h3>Historia clínica</h3>
-            <p>
-                Antecedentes médicos y odontológicos, y consultas clínicas
-                con diagnóstico y plan de tratamiento.
-            </p>
-        </div>
-
-        <div class="faq-item">
-            <h3>Odontograma</h3>
-            <p>
-                Estado de las 32 piezas dentales con numeración FDI,
-                observaciones y registro de última modificación.
-            </p>
-        </div>
-
-        <div class="faq-item">
-            <h3>Tratamientos</h3>
-            <p>
-                Catálogo de servicios y registro de tratamientos realizados
-                a los pacientes, con pieza dental, precio y estado.
-            </p>
-        </div>
-
-        <div class="faq-item">
-            <h3>Pagos</h3>
-            <p>
-                Registro de pagos por tratamiento, control de saldos y
-                historial de pagos. No permite pagar más que el saldo.
-            </p>
-        </div>
-
-        <div class="faq-item">
-            <h3>Reportes</h3>
-            <p>
-                Reportes de citas, pacientes atendidos, tratamientos y pagos,
-                con períodos, filtros y exportación a PDF.
-            </p>
-        </div>
-
+    <div class="help-footer">
+        <span class="help-footer-note">¿Necesitas acceso a un módulo? Consulta con el administrador de tu clínica.</span>
+        <a class="help-back-link" href="/centro-ayuda">← Volver al Centro de Ayuda</a>
     </div>
 
-    <div class="form-actions">
-        <a class="cancel-action" href="/centro-ayuda">
-            Volver al Centro de Ayuda
-        </a>
-    </div>
+</div>
 
-</section>
+@code {
+
+}

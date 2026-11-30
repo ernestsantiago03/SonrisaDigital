@@ -1,436 +1,329 @@
 ﻿@page "/centro-ayuda/preguntas-frecuentes"
 
-<PageTitle>Preguntas Frecuentes</PageTitle>
+<PageTitle>Preguntas frecuentes · Sonrisa Digital</PageTitle>
 
 <div class="help-page">
 
-    <div class="page-header">
-        <div>
-            <h1>Preguntas frecuentes</h1>
-            <p>
-                Respuestas a las preguntas más comunes sobre
-                el funcionamiento de Sonrisa Digital.
-            </p>
+    <section class="help-hero">
+        <a class="help-hero-back" href="/centro-ayuda">← Centro de Ayuda</a>
+        <h1>Preguntas frecuentes</h1>
+        <p>Respuestas a las dudas más comunes sobre el uso diario de Sonrisa Digital.</p>
+        <div class="help-hero-chips">
+            <span class="help-hero-chip">Pacientes</span>
+            <span class="help-hero-chip">Citas</span>
+            <span class="help-hero-chip">Historia clínica</span>
+            <span class="help-hero-chip">Tratamientos</span>
+            <span class="help-hero-chip">Pagos</span>
+            <span class="help-hero-chip">Reportes</span>
+            <span class="help-hero-chip">Acceso</span>
         </div>
-    </div>
-
-
-    <!-- PACIENTES -->
-    <section class="help-section">
-
-        <div class="help-section-header">
-
-            <div>
-                <h2>Pacientes👤</h2>
-                <p>Administración y registro de pacientes.</p>
-            </div>
-        </div>
-
-
-        <div class="faq-list">
-
-            <div class="faq-item">
-                <h3>¿Cómo registro un nuevo paciente?</h3>
-
-                <p>
-                    Dirígete al módulo <strong>Pacientes</strong>,
-                    selecciona <strong>Nuevo paciente</strong>,
-                    completa los datos personales, de contacto y de emergencia,
-                    y presiona <strong>Guardar paciente</strong>.
-                </p>
-            </div>
-
-
-            <div class="faq-item">
-                <h3>¿Qué datos debo completar?</h3>
-
-                <p>
-                    En <strong>Información personal</strong>: nombres, apellidos,
-                    identificación, fecha de nacimiento, sexo y tipo de sangre.
-                    En <strong>Información de contacto</strong>: teléfono, correo y
-                    dirección. En <strong>Contacto de emergencia</strong>: nombre,
-                    teléfono y relación.
-                </p>
-            </div>
-
-
-            <div class="faq-item">
-                <h3>¿Cómo registro las alergias del paciente?</h3>
-
-                <p>
-                    El formulario de paciente incluye la sección <strong>Alergias</strong>
-                    para los roles con permiso <strong>HistoriaClinica.Crear</strong>.
-                    Puedes marcar <strong>“El paciente no refiere alergias”</strong> o
-                    escribir el detalle y usar los botones de alergias frecuentes.
-                </p>
-            </div>
-
-
-            <div class="faq-item">
-                <h3>¿Puedo desactivar un paciente?</h3>
-
-                <p>
-                    Sí. Al editar el paciente puedes cambiar su estado a
-                    <strong>Inactivo</strong>. La información se conserva en el
-                    sistema y el paciente deja de aparecer en las listas de selección
-                    para nuevas citas.
-                </p>
-            </div>
-
-        </div>
-
     </section>
 
-
-    <!-- CITAS -->
-    <section class="help-section">
-
-        <div class="help-section-header">
+    <section class="help-topic" id="pacientes">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pacientes" /></svg></span>
             <div>
-                <h2>Citas📅</h2>
-                <p>Gestión de las citas odontológicas.</p>
+                <h2>Pacientes</h2>
+                <p>Registro y administración de pacientes.</p>
             </div>
         </div>
-
-
-        <div class="faq-list">
-
-            <div class="faq-item">
-                <h3>¿Cómo creo una cita?</h3>
-
-                <p>
-                    Ve a <strong>Citas → Nueva cita</strong>, selecciona el paciente,
-                    el odontólogo, la fecha, la hora de inicio y la hora de fin,
-                    elige el motivo y guarda la cita.
-                </p>
+        <div class="help-topic-body">
+            <div class="help-faq">
+                <details>
+                    <summary>¿Cómo registro un nuevo paciente?</summary>
+                    <div class="help-faq-answer">
+                        Entra al módulo <strong>Pacientes</strong>, presiona <strong>+ Registrar paciente</strong>,
+                        completa los datos personales, de contacto y de emergencia, y presiona <strong>Guardar paciente</strong>.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Qué datos debo completar?</summary>
+                    <div class="help-faq-answer">
+                        En <strong>Información personal</strong>: nombres, apellidos, identificación, fecha de nacimiento,
+                        sexo y tipo de sangre. En <strong>Información de contacto</strong>: teléfono, correo y dirección.
+                        En <strong>Contacto de emergencia</strong>: nombre, teléfono y relación.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Cómo registro las alergias del paciente?</summary>
+                    <div class="help-faq-answer">
+                        La sección <strong>Alergias</strong> aparece para los roles con <strong>HistoriaClinica.Crear</strong>.
+                        Puedes marcar <strong>«El paciente no refiere alergias»</strong> o escribir el detalle y usar los botones de alergias frecuentes.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Puedo desactivar un paciente?</summary>
+                    <div class="help-faq-answer">
+                        Sí. Al editarlo cambia su estado a <strong>Inactivo</strong>. La información se conserva y el paciente
+                        deja de aparecer en las listas para nuevas citas.
+                    </div>
+                </details>
             </div>
-
-
-            <div class="faq-item">
-                <h3>¿Qué estados puede tener una cita?</h3>
-
-                <p>
-                    <strong>Programada</strong>, <strong>Confirmada</strong>,
-                    <strong>Atendida</strong>, <strong>Cancelada</strong> y
-                    <strong>No asistió</strong>. Atendida, Cancelada y No asistió
-                    son estados finales y ya no se editan.
-                </p>
-            </div>
-
-
-            <div class="faq-item">
-                <h3>¿Puedo modificar una cita?</h3>
-
-                <p>
-                    Sí, mientras esté <strong>Programada</strong> o
-                    <strong>Confirmada</strong>. Al editar solo se pueden cambiar
-                    el odontólogo, la hora y el estado; el paciente, la fecha y el
-                    motivo quedan bloqueados.
-                </p>
-            </div>
-
-
-            <div class="faq-item">
-                <h3>¿Qué ocurre al marcar una cita como atendida?</h3>
-
-                <p>
-                    El sistema crea automáticamente una consulta clínica vinculada
-                    a esa cita, con el paciente, el odontólogo, la fecha y el motivo.
-                    La consulta queda <strong>Abierta</strong> para que el odontólogo
-                    complete el diagnóstico y el plan de tratamiento.
-                </p>
-            </div>
-
         </div>
-
     </section>
 
-
-    <!-- HISTORIA CLÍNICA -->
-    <section class="help-section">
-
-        <div class="help-section-header">
+    <section class="help-topic" id="citas">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-citas" /></svg></span>
             <div>
-                <h2>Historia clínica📋</h2>
+                <h2>Citas</h2>
+                <p>Programación, estados y atención de citas.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <div class="help-faq">
+                <details>
+                    <summary>¿Cómo creo una cita?</summary>
+                    <div class="help-faq-answer">
+                        Ve a <strong>Citas</strong>, presiona <strong>+ Agendar cita</strong>, selecciona paciente, odontólogo,
+                        fecha, hora de inicio y fin, y el motivo. Luego guarda la cita.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Qué estados puede tener una cita?</summary>
+                    <div class="help-faq-answer">
+                        <strong>Programada</strong>, <strong>Confirmada</strong>, <strong>Atendida</strong>, <strong>Cancelada</strong>
+                        y <strong>No asistió</strong>. Atendida, Cancelada y No asistió son estados finales y ya no se editan.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Puedo modificar una cita?</summary>
+                    <div class="help-faq-answer">
+                        Sí, mientras esté <strong>Programada</strong> o <strong>Confirmada</strong>. Puedes cambiar el odontólogo,
+                        la hora y el estado; el paciente, la fecha y el motivo quedan bloqueados.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Qué ocurre al marcar una cita como atendida?</summary>
+                    <div class="help-faq-answer">
+                        El sistema crea automáticamente una consulta clínica vinculada a la cita, con el paciente, el odontólogo,
+                        la fecha y el motivo. Queda <strong>Abierta</strong> para que el odontólogo complete el diagnóstico y el plan.
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <section class="help-topic" id="historia">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-historia" /></svg></span>
+            <div>
+                <h2>Historia clínica</h2>
                 <p>Antecedentes y consultas clínicas del paciente.</p>
             </div>
         </div>
-
-
-        <div class="faq-list">
-
-            <div class="faq-item">
-                <h3>¿Cómo edito los antecedentes de un paciente?</h3>
-
-                <p>
-                    Busca al paciente en <strong>Historia clínica</strong>, entra a la
-                    pestaña <strong>Historia general</strong> y pulsa el lápiz ✏️ de
-                    <strong>Antecedentes médicos</strong> o
-                    <strong>Antecedentes odontológicos</strong>. Después presiona
-                    <strong>Guardar cambios</strong> o <strong>Cancelar</strong>.
-                </p>
+        <div class="help-topic-body">
+            <div class="help-faq">
+                <details>
+                    <summary>¿Cómo edito los antecedentes de un paciente?</summary>
+                    <div class="help-faq-answer">
+                        Busca al paciente en <strong>Historia clínica</strong>, entra a <strong>Historia general</strong> y pulsa el lápiz ✏️
+                        de <strong>Antecedentes médicos</strong> o <strong>Antecedentes odontológicos</strong>. Después presiona
+                        <strong>Guardar cambios</strong> o <strong>Cancelar</strong>.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Quién puede modificar la historia clínica?</summary>
+                    <div class="help-faq-answer">
+                        Los roles con <strong>HistoriaClinica.Editar</strong>. Quienes solo tienen <strong>HistoriaClinica.Ver</strong>
+                        la consultan en modo lectura.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Cómo registro una consulta clínica?</summary>
+                    <div class="help-faq-answer">
+                        En la pestaña <strong>Consultas</strong>, presiona <strong>+ Nueva consulta</strong> (requiere
+                        <strong>HistoriaClinica.Crear</strong>), completa el odontólogo tratante, la fecha, el motivo, el diagnóstico,
+                        el plan de tratamiento y las observaciones, y guarda.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Cómo funciona el plan de tratamiento de la consulta?</summary>
+                    <div class="help-faq-answer">
+                        El plan se arma eligiendo tratamientos del catálogo, no escribiendo texto libre. Al guardar la consulta,
+                        cada tratamiento se registra como <strong>realizado</strong> del paciente, en estado <strong>En proceso</strong>,
+                        con el precio del catálogo y enlazado a la consulta. Si completas la consulta después, no se duplican.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Puedo modificar una consulta después de guardarla?</summary>
+                    <div class="help-faq-answer">
+                        Sí, mientras esté <strong>Abierta</strong>. Usa <strong>Completar consulta</strong>. Una consulta
+                        <strong>Cerrada</strong> es de solo lectura.
+                    </div>
+                </details>
             </div>
-
-
-            <div class="faq-item">
-                <h3>¿Quién puede modificar la historia clínica?</h3>
-
-                <p>
-                    Solo los roles con el permiso <strong>HistoriaClinica.Editar</strong>.
-                    Los roles con <strong>HistoriaClinica.Ver</strong> ven la información
-                    en modo lectura.
-                </p>
-            </div>
-
-
-            <div class="faq-item">
-                <h3>¿Cómo registro una consulta clínica?</h3>
-
-                <p>
-                    En la pestaña <strong>Consultas</strong>, presiona
-                    <strong>+ Nueva consulta</strong> (permiso
-                    <strong>HistoriaClinica.Crear</strong>), completa el odontólogo
-                    tratante, la fecha, el motivo, el diagnóstico, el plan de
-                    tratamiento y las observaciones, y guarda.
-                </p>
-            </div>
-
         </div>
-
     </section>
 
-
-    <!-- ODONTOGRAMA -->
-    <section class="help-section">
-
-        <div class="help-section-header">
+    <section class="help-topic" id="odontograma">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-odontograma" /></svg></span>
             <div>
-                <h2>Odontograma🦷</h2>
+                <h2>Odontograma</h2>
                 <p>Estado de las piezas dentales del paciente.</p>
             </div>
         </div>
-
-
-        <div class="faq-list">
-
-            <div class="faq-item">
-                <h3>¿Cómo actualizo una pieza dental?</h3>
-
-                <p>
-                    Entra a <strong>Odontograma</strong>, busca al paciente, selecciona
-                    la pieza, cambia su estado, agrega observaciones y presiona
-                    <strong>Guardar cambios</strong>.
-                </p>
+        <div class="help-topic-body">
+            <div class="help-faq">
+                <details>
+                    <summary>¿Cómo actualizo una pieza dental?</summary>
+                    <div class="help-faq-answer">
+                        Entra a <strong>Odontograma</strong>, busca al paciente, selecciona la pieza, cambia su estado,
+                        agrega observaciones y presiona <strong>Guardar cambios</strong>.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Qué estados puede tener una pieza?</summary>
+                    <div class="help-faq-answer">
+                        <strong>Sano</strong>, <strong>Caries</strong>, <strong>Restauración</strong>, <strong>Ausente</strong>,
+                        <strong>Fracturado</strong> y <strong>Tratamiento realizado</strong>.
+                    </div>
+                </details>
             </div>
-
-
-            <div class="faq-item">
-                <h3>¿Qué estados puede tener una pieza?</h3>
-
-                <p>
-                    <strong>Sano</strong>, <strong>Caries</strong>,
-                    <strong>Restauración</strong>, <strong>Ausente</strong>,
-                    <strong>Fracturado</strong> y
-                    <strong>Tratamiento realizado</strong>.
-                </p>
-            </div>
-
         </div>
-
     </section>
 
-
-    <!-- TRATAMIENTOS -->
-    <section class="help-section">
-
-        <div class="help-section-header">
+    <section class="help-topic" id="tratamientos">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-tratamientos" /></svg></span>
             <div>
-                <h2>Tratamientos💊</h2>
+                <h2>Tratamientos</h2>
                 <p>Catálogo de servicios y tratamientos realizados.</p>
             </div>
         </div>
-
-
-        <div class="faq-list">
-
-            <div class="faq-item">
-                <h3>¿Cuál es la diferencia entre Catálogo y Realizados?</h3>
-
-                <p>
-                    El <strong>Catálogo</strong> contiene los servicios que ofrece la
-                    clínica (nombre, descripción, precio base y estado). La pestaña
-                    <strong>Realizados</strong> contiene los tratamientos aplicados a
-                    los pacientes, con odontólogo, fecha, pieza dental, precio y estado.
-                </p>
+        <div class="help-topic-body">
+            <div class="help-faq">
+                <details>
+                    <summary>¿Cuál es la diferencia entre Catálogo y Realizados?</summary>
+                    <div class="help-faq-answer">
+                        El <strong>Catálogo</strong> contiene los servicios que ofrece la clínica, con su precio base y estado.
+                        <strong>Realizados</strong> contiene los tratamientos aplicados a cada paciente, con odontólogo, fecha,
+                        pieza dental, precio y estado.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Cómo registro un tratamiento realizado?</summary>
+                    <div class="help-faq-answer">
+                        En <strong>Tratamientos → Realizados</strong>, presiona <strong>+ Registrar tratamiento</strong>, selecciona
+                        paciente, odontólogo y tratamiento del catálogo, indica fecha, pieza dental y precio, y guarda.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Cuándo se completa un tratamiento?</summary>
+                    <div class="help-faq-answer">
+                        Se registra <strong>En proceso</strong>. Pasa a <strong>Completado</strong> cuando se cubre su precio total
+                        con pagos o al usar <strong>Marcar completado</strong>. Solo se puede cancelar si está En proceso y sin pagos.
+                    </div>
+                </details>
             </div>
-
-
-            <div class="faq-item">
-                <h3>¿Cómo registro un tratamiento realizado?</h3>
-
-                <p>
-                    En <strong>Tratamientos → Realizados</strong>, presiona
-                    <strong>+ Registrar tratamiento</strong>, selecciona paciente,
-                    odontólogo y tratamiento del catálogo, indica fecha, pieza dental
-                    y precio, y guarda.
-                </p>
-            </div>
-
-
-            <div class="faq-item">
-                <h3>¿Cuándo se completa un tratamiento?</h3>
-
-                <p>
-                    El tratamiento se registra en estado <strong>En proceso</strong> y
-                    pasa a <strong>Completado</strong> cuando se cubre su precio total
-                    con pagos. Solo se puede cancelar si está En proceso y no tiene
-                    pagos registrados.
-                </p>
-            </div>
-
         </div>
-
     </section>
 
-
-    <!-- PAGOS -->
-    <section class="help-section">
-
-        <div class="help-section-header">
+    <section class="help-topic" id="pagos">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pagos" /></svg></span>
             <div>
-                <h2>Pagos💰</h2>
-                <p>Registro y consulta de pagos.</p>
+                <h2>Pagos</h2>
+                <p>Registro y consulta de cobros.</p>
             </div>
         </div>
-
-
-        <div class="faq-list">
-
-            <div class="faq-item">
-                <h3>¿Cómo registro un pago?</h3>
-
-                <p>
-                    Entra al módulo <strong>Pagos</strong>, busca el tratamiento con
-                    saldo pendiente y presiona <strong>+ Pago</strong>. Indica fecha,
-                    monto, método de pago y observaciones, y confirma el registro.
-                </p>
+        <div class="help-topic-body">
+            <div class="help-faq">
+                <details>
+                    <summary>¿Cómo registro un pago?</summary>
+                    <div class="help-faq-answer">
+                        Entra a <strong>Pagos</strong>, busca el tratamiento con saldo pendiente y presiona <strong>+ Pago</strong>.
+                        Indica fecha, monto, método y observaciones, y confirma.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Puedo pagar más que el saldo pendiente?</summary>
+                    <div class="help-faq-answer">
+                        No. El sistema rechaza un pago mayor al saldo. Cuando el total pagado cubre el precio, el saldo queda en cero.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Qué métodos de pago están disponibles?</summary>
+                    <div class="help-faq-answer">
+                        <strong>Efectivo</strong>, <strong>Tarjeta</strong> y <strong>Transferencia</strong>.
+                    </div>
+                </details>
             </div>
-
-
-            <div class="faq-item">
-                <h3>¿Puedo pagar más que el saldo pendiente?</h3>
-
-                <p>
-                    No. El sistema rechaza un pago mayor al saldo pendiente del
-                    tratamiento. Cuando el total pagado cubre el precio, el saldo
-                    queda en cero.
-                </p>
-            </div>
-
-
-            <div class="faq-item">
-                <h3>¿Qué métodos de pago están disponibles?</h3>
-
-                <p>
-                    <strong>Efectivo</strong>, <strong>Tarjeta</strong> y
-                    <strong>Transferencia</strong>.
-                </p>
-            </div>
-
         </div>
-
     </section>
 
-
-
-    <!-- REPORTES -->
-    <section class="help-section">
-
-        <div class="help-section-header">
+    <section class="help-topic" id="reportes">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-reportes" /></svg></span>
             <div>
-                <h2>Reportes📊</h2>
+                <h2>Reportes</h2>
                 <p>Consulta y exportación de información.</p>
             </div>
         </div>
-
-
-        <div class="faq-list">
-
-            <div class="faq-item">
-                <h3>¿Qué reportes incluye el sistema?</h3>
-
-                <p>
-                    Reportes de <strong>Citas</strong>,
-                    <strong>Pacientes atendidos</strong>,
-                    <strong>Tratamientos</strong> y <strong>Pagos</strong>.
-                    Se pueden consultar por día, semana, mes o rango personalizado.
-                </p>
+        <div class="help-topic-body">
+            <div class="help-faq">
+                <details>
+                    <summary>¿Qué reportes incluye el sistema?</summary>
+                    <div class="help-faq-answer">
+                        Reportes de <strong>Citas</strong>, <strong>Pacientes atendidos</strong>, <strong>Tratamientos</strong> y
+                        <strong>Pagos</strong>. Se consultan por día, semana, mes o rango personalizado, y se exportan a PDF.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿El odontólogo ve toda la información?</summary>
+                    <div class="help-faq-answer">
+                        No. El rol Odontólogo ve únicamente su propia actividad clínica en los reportes.
+                    </div>
+                </details>
             </div>
-
-
-            <div class="faq-item">
-                <h3>¿El odontólogo ve toda la información?</h3>
-
-                <p>
-                    No. El usuario con rol Odontólogo ve únicamente su propia actividad
-                    clínica en los reportes.
-                </p>
-            </div>
-
         </div>
-
     </section>
 
-
-    <!-- ACCESO -->
-    <section class="help-section">
-
-        <div class="help-section-header">
+    <section class="help-topic" id="acceso">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-cuenta" /></svg></span>
             <div>
-                <h2>Acceso al sistema🔑</h2>
-                <p>Inicio de sesión y permisos.</p>
+                <h2>Acceso al sistema</h2>
+                <p>Inicio de sesión, bloqueos y permisos.</p>
             </div>
         </div>
-
-
-        <div class="faq-list">
-
-            <div class="faq-item">
-                <h3>¿No puedo iniciar sesión?</h3>
-
-                <p>
-                    Verifica que el correo y la contraseña sean correctos y revisa las
-                    mayúsculas y minúsculas. Si el problema continúa, comunícate con el
-                    administrador del sistema.
-                </p>
+        <div class="help-topic-body">
+            <div class="help-faq">
+                <details>
+                    <summary>¿No puedo iniciar sesión?</summary>
+                    <div class="help-faq-answer">
+                        Verifica el correo y la contraseña, respetando mayúsculas y minúsculas. Si el problema continúa,
+                        comunícate con el administrador de tu clínica.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Por qué me pide un código de verificación?</summary>
+                    <div class="help-faq-answer">
+                        Algunas cuentas usan un segundo paso: el código de 6 dígitos de tu app autenticadora. Si perdiste el acceso
+                        a la app, puedes usar uno de tus <strong>códigos de recuperación</strong>, que sirve una sola vez.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Por qué mi cuenta está bloqueada?</summary>
+                    <div class="help-faq-answer">
+                        Después de <strong>5 intentos fallidos</strong> la cuenta se bloquea durante <strong>15 minutos</strong> por seguridad.
+                    </div>
+                </details>
+                <details>
+                    <summary>¿Por qué no veo un módulo en el menú?</summary>
+                    <div class="help-faq-answer">
+                        El menú solo muestra los módulos para los que tu rol tiene permiso. Si necesitas acceso, pide al administrador
+                        de tu clínica que revise los permisos de tu rol.
+                    </div>
+                </details>
             </div>
-
-
-            <div class="faq-item">
-                <h3>¿Por qué no veo un módulo en el menú?</h3>
-
-                <p>
-                    El menú solo muestra los módulos para los que tu rol tiene permiso.
-                    Si necesitas acceso, solicita al administrador que revise tus
-                    permisos en <strong>Roles y permisos</strong>.
-                </p>
-            </div>
-
         </div>
-
     </section>
 
-
-    <!-- BOTÓN VOLVER -->
-    <div class="help-back">
-
-        <a href="/centro-ayuda"
-           class="cancel-action">
-
-            ← Volver al Centro de Ayuda
-
-        </a>
-
+    <div class="help-footer">
+        <span class="help-footer-note">¿No encontraste tu respuesta? Revisa la solución de problemas o contacta soporte.</span>
+        <a class="help-back-link" href="/centro-ayuda">← Volver al Centro de Ayuda</a>
     </div>
 
 </div>

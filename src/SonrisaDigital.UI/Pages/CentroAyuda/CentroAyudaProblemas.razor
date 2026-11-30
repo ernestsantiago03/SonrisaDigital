@@ -1,213 +1,240 @@
 ﻿@page "/centro-ayuda/problemas"
 
-<PageTitle>Solución de Problemas</PageTitle>
+<PageTitle>Solución de problemas · Sonrisa Digital</PageTitle>
 
-<div class="page-header">
-    <div>
+<div class="help-page">
+
+    <section class="help-hero">
+        <a class="help-hero-back" href="/centro-ayuda">← Centro de Ayuda</a>
         <h1>Solución de problemas</h1>
-        <p>Soluciones para inconvenientes comunes dentro de Sonrisa Digital.</p>
-    </div>
-</div>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Problemas con pacientes</h2>
-    </div>
-
-    <div class="help-question">
-        <h3>No puedo guardar el paciente</h3>
-
         <p>
-            Verifica que todos los campos obligatorios estén completos y que la
-            identificación no esté registrada anteriormente. Revisa también el
-            formato del correo electrónico y del teléfono.
+            Soluciones a los inconvenientes más comunes. Si el problema continúa después de intentarlo,
+            contacta a soporte con los datos que se indican al final de esta página.
         </p>
+    </section>
+
+    <nav class="help-toc" aria-label="Problemas por módulo">
+        <a href="#pacientes">Pacientes</a>
+        <a href="#citas">Citas</a>
+        <a href="#permisos">Permisos</a>
+        <a href="#acceso">Inicio de sesión</a>
+        <a href="#tratamientos">Tratamientos y pagos</a>
+        <a href="#historia">Historia clínica</a>
+    </nav>
+
+    <section class="help-topic" id="pacientes">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pacientes" /></svg></span>
+            <div>
+                <h2>Pacientes</h2>
+                <p>Registro y búsqueda de pacientes.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <div class="help-issues">
+                <div class="help-issue">
+                    <h3>No puedo guardar el paciente</h3>
+                    <p>
+                        Verifica que todos los campos obligatorios estén completos y que la identificación
+                        no esté registrada anteriormente. Revisa también el formato del correo y del teléfono.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>No encuentro un paciente</h3>
+                    <p>
+                        Comprueba que el nombre o la identificación estén bien escritos. Si el paciente está
+                        inactivo, cambia el filtro de estado para incluirlo en los resultados.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="help-topic" id="citas">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-citas" /></svg></span>
+            <div>
+                <h2>Citas</h2>
+                <p>Programación, conflictos de horario y edición.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <div class="help-issues">
+                <div class="help-issue">
+                    <h3>No puedo crear una cita</h3>
+                    <p>
+                        Verifica que el paciente y el odontólogo estén activos, que la fecha sea de lunes a viernes
+                        y que la hora de fin sea posterior a la de inicio. La cita no puede cruzar el almuerzo de
+                        12:00 a 2:00 PM.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>El odontólogo no está disponible</h3>
+                    <p>
+                        Puede tener otra cita en ese horario. El sistema también impide que un paciente tenga dos
+                        citas solapadas. Elige otro horario.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>No puedo editar una cita</h3>
+                    <p>
+                        Las citas <strong>Atendida</strong>, <strong>Cancelada</strong> y <strong>No asistió</strong>
+                        son finales y no se editan. Un recepcionista solo puede editar citas <strong>Programadas</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="help-topic" id="permisos">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-roles" /></svg></span>
+            <div>
+                <h2>Permisos</h2>
+                <p>Módulos, botones y acciones que no aparecen.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <div class="help-issues">
+                <div class="help-issue">
+                    <h3>No puedo acceder a un módulo</h3>
+                    <p>
+                        Tu rol puede no tener el permiso necesario para ese módulo. Pide al administrador de tu
+                        clínica que revise tu rol y sus permisos.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>No veo un botón de crear, editar o cancelar</h3>
+                    <p>
+                        Los botones se muestran según el permiso del rol. Por ejemplo, editar la historia clínica
+                        requiere <strong>HistoriaClinica.Editar</strong> y editar el odontograma requiere
+                        <strong>Odontograma.Editar</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="help-topic" id="acceso">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-cuenta" /></svg></span>
+            <div>
+                <h2>Inicio de sesión</h2>
+                <p>Contraseña, bloqueos y segundo paso de verificación.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <div class="help-issues">
+                <div class="help-issue">
+                    <h3>No puedo iniciar sesión</h3>
+                    <p>
+                        Verifica el correo y la contraseña, respetando mayúsculas y minúsculas. Si el problema
+                        continúa, solicita asistencia al administrador de tu clínica.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>Mi cuenta está bloqueada</h3>
+                    <p>
+                        Tras <strong>5 intentos fallidos</strong> la cuenta se bloquea durante <strong>15 minutos</strong>.
+                        Espera ese tiempo antes de volver a intentarlo.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>El código de verificación no es correcto</h3>
+                    <p>
+                        Usa el código que muestra tu app autenticadora en ese momento; cambia cada 30 segundos.
+                        Si el código sigue fallando, revisa que la hora de tu teléfono esté sincronizada.
+                        Si ya no tienes acceso a la app, usa uno de tus códigos de recuperación.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>Dice que la clínica está suspendida o vencida</h3>
+                    <p>
+                        El acceso de todos los usuarios de una clínica queda bloqueado cuando su suscripción
+                        está suspendida o vencida. Comunícate con el administrador de tu clínica para regularizarla.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="help-topic" id="tratamientos">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-tratamientos" /></svg></span>
+            <div>
+                <h2>Tratamientos y pagos</h2>
+                <p>Registro de tratamientos, plan de la consulta y cobros.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <div class="help-issues">
+                <div class="help-issue">
+                    <h3>No puedo registrar un pago</h3>
+                    <p>
+                        El tratamiento debe estar <strong>En proceso</strong> y tener saldo pendiente. El monto
+                        no puede ser mayor al saldo.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>No puedo cancelar un tratamiento</h3>
+                    <p>
+                        Solo se cancela un tratamiento <strong>En proceso</strong> y sin pagos registrados.
+                        Si ya tiene pagos, se conserva para mantener la trazabilidad.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>Un tratamiento del plan no se registró</h3>
+                    <p>
+                        Si el tratamiento está <strong>inactivo</strong> en el catálogo, no se registra como realizado.
+                        Si no tienes el permiso <strong>Tratamientos.Crear</strong>, la consulta se guarda pero los
+                        tratamientos del plan no. Reactiva el tratamiento o regístralo manualmente desde
+                        <strong>Tratamientos → Realizados</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="help-topic" id="historia">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-historia" /></svg></span>
+            <div>
+                <h2>Historia clínica y odontograma</h2>
+                <p>Edición de antecedentes, consultas y piezas dentales.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <div class="help-issues">
+                <div class="help-issue">
+                    <h3>No puedo editar la historia clínica</h3>
+                    <p>
+                        Tu rol necesita <strong>HistoriaClinica.Editar</strong>. Con solo <strong>HistoriaClinica.Ver</strong>,
+                        la información se muestra en modo lectura.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>No puedo modificar una consulta</h3>
+                    <p>
+                        Una consulta <strong>Cerrada</strong> es de solo lectura. Solo las consultas
+                        <strong>Abiertas</strong> se pueden completar o corregir.
+                    </p>
+                </div>
+                <div class="help-issue">
+                    <h3>No puedo editar el odontograma</h3>
+                    <p>
+                        La edición requiere <strong>Odontograma.Editar</strong>. Sin ese permiso puedes consultar
+                        el odontograma, pero no guardar cambios.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="help-footer">
+        <span class="help-footer-note">¿Sigue sin resolverse? Contacta a soporte con tu usuario, el módulo, lo que intentabas hacer y el mensaje de error.</span>
+        <a class="help-back-link" href="/centro-ayuda/soporte">Contactar soporte →</a>
     </div>
 
-    <div class="help-question">
-        <h3>No encuentro un paciente</h3>
-
-        <p>
-            Comprueba que el nombre o la identificación estén escritos correctamente.
-            Si el paciente está inactivo, cambia el filtro de estado para incluirlo
-            en los resultados.
-        </p>
-    </div>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Problemas con citas</h2>
-    </div>
-
-    <div class="help-question">
-        <h3>No puedo crear una cita</h3>
-
-        <p>
-            Verifica que hayas seleccionado un paciente activo, un odontólogo activo,
-            una fecha de lunes a viernes y horas válidas. La hora de fin debe ser
-            posterior a la hora de inicio y no puede cruzar el bloque de almuerzo
-            de 12:00 a 2:00 PM.
-        </p>
-    </div>
-
-    <div class="help-question">
-        <h3>El odontólogo no está disponible</h3>
-
-        <p>
-            Comprueba si el odontólogo ya tiene una cita registrada para ese horario.
-            El sistema también impide que un mismo paciente tenga dos citas que se
-            solapen. Si existe un conflicto, selecciona otro horario.
-        </p>
-    </div>
-
-    <div class="help-question">
-        <h3>No puedo editar una cita</h3>
-
-        <p>
-            Las citas en estado <strong>Atendida</strong>,
-            <strong>Cancelada</strong> o <strong>No asistió</strong> son finales y no
-            se editan. Además, el recepcionista solo puede editar mientras la cita
-            está <strong>Programada</strong>.
-        </p>
-    </div>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Problemas con permisos</h2>
-    </div>
-
-    <div class="help-question">
-        <h3>No puedo acceder a un módulo</h3>
-
-        <p>
-            Es posible que tu usuario no tenga los permisos necesarios para acceder
-            a ese módulo. Comunícate con el administrador del sistema para verificar
-            tu rol y permisos en <strong>Roles y permisos</strong>.
-        </p>
-    </div>
-
-    <div class="help-question">
-        <h3>No veo un botón de crear, editar o eliminar</h3>
-
-        <p>
-            Los botones se muestran según los permisos del rol. Por ejemplo, para
-            editar la historia clínica se requiere
-            <strong>HistoriaClinica.Editar</strong>, y para editar el odontograma,
-            <strong>Odontograma.Editar</strong>.
-        </p>
-    </div>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Problemas con el inicio de sesión</h2>
-    </div>
-
-    <div class="help-question">
-        <h3>No puedo iniciar sesión</h3>
-
-        <p>
-            Verifica que tu correo y contraseña sean correctos. Recuerda comprobar
-            las mayúsculas y minúsculas. Si el problema continúa, solicita asistencia
-            al administrador.
-        </p>
-    </div>
-
-    <div class="help-question">
-        <h3>Mi cuenta está bloqueada</h3>
-
-        <p>
-            Después de varios intentos fallidos, la cuenta puede bloquearse
-            temporalmente. Espera unos minutos o comunícate con el administrador
-            para que revise el estado de tu usuario.
-        </p>
-    </div>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Problemas con tratamientos y pagos</h2>
-    </div>
-
-    <div class="help-question">
-        <h3>No puedo registrar un pago</h3>
-
-        <p>
-            Verifica que el tratamiento esté en estado <strong>En proceso</strong> y
-            que tenga saldo pendiente. El monto del pago no puede ser mayor al saldo.
-        </p>
-    </div>
-
-    <div class="help-question">
-        <h3>No puedo cancelar un tratamiento</h3>
-
-        <p>
-            Solo se puede cancelar un tratamiento en estado <strong>En proceso</strong>
-            y sin pagos registrados. Si ya tiene pagos, debe conservarse para mantener
-            la trazabilidad.
-        </p>
-    </div>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Problemas con historia clínica y odontograma</h2>
-    </div>
-
-    <div class="help-question">
-        <h3>No puedo editar la historia clínica</h3>
-
-        <p>
-            Tu rol debe tener el permiso <strong>HistoriaClinica.Editar</strong>.
-            Si solo tiene <strong>HistoriaClinica.Ver</strong>, la información se
-            muestra en modo lectura.
-        </p>
-    </div>
-
-    <div class="help-question">
-        <h3>No puedo modificar una consulta</h3>
-
-        <p>
-            Una consulta <strong>Cerrada</strong> es de solo lectura. Solo las
-            consultas en estado <strong>Abierta</strong> se pueden completar.
-        </p>
-    </div>
-
-    <div class="help-question">
-        <h3>No puedo editar el odontograma</h3>
-
-        <p>
-            La edición requiere el permiso <strong>Odontograma.Editar</strong>.
-            Si no lo tienes, puedes consultar el odontograma pero no guardar cambios.
-        </p>
-    </div>
-
-</section>
-
-
-<div class="form-actions">
-    <a class="cancel-action" href="/centro-ayuda">
-        Volver al Centro de Ayuda
-    </a>
 </div>
 
 @code {

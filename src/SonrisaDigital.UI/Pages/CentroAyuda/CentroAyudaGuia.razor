@@ -1,216 +1,280 @@
-﻿@page "/centro-ayuda/guias"
+@page "/centro-ayuda/guias"
 
-<PageTitle>Guías Rápidas</PageTitle>
+<PageTitle>Guías rápidas · Sonrisa Digital</PageTitle>
 
-<div class="page-header">
-    <div>
+<div class="help-page">
+
+    <section class="help-hero">
+        <a class="help-hero-back" href="/centro-ayuda">← Centro de Ayuda</a>
         <h1>Guías rápidas</h1>
-        <p>Aprende a utilizar las principales funciones de Sonrisa Digital.</p>
+        <p>
+            Pasos concretos para usar las principales funciones de Sonrisa Digital,
+            desde el registro de un paciente hasta el cierre de una consulta y el cobro de un tratamiento.
+        </p>
+        <div class="help-hero-chips">
+            <span class="help-hero-chip">Paso a paso</span>
+            <span class="help-hero-chip">Según tu rol</span>
+            <span class="help-hero-chip">Todos los módulos</span>
+        </div>
+    </section>
+
+    <nav class="help-toc" aria-label="Contenido de la guía">
+        <a href="#antes-de-comenzar">Antes de comenzar</a>
+        <a href="#pacientes">Pacientes</a>
+        <a href="#odontologos">Odontólogos</a>
+        <a href="#citas">Citas</a>
+        <a href="#historia-clinica">Historia clínica</a>
+        <a href="#plan-tratamiento">Plan de tratamiento</a>
+        <a href="#tratamientos">Tratamientos</a>
+        <a href="#pagos">Pagos</a>
+        <a href="#odontograma">Odontograma</a>
+    </nav>
+
+    <section class="help-topic" id="antes-de-comenzar">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-ayuda" /></svg></span>
+            <div>
+                <h2>Antes de comenzar</h2>
+                <p>Lo que debes saber para seguir estas guías.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <div class="help-callout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 16v-4"></path>
+                    <path d="M12 8h.01"></path>
+                </svg>
+                <span>
+                    Las opciones del menú y los botones disponibles dependen de los permisos de tu rol.
+                    Si una acción no aparece, pide al administrador de tu clínica que revise los permisos de tu rol.
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="help-topic" id="pacientes">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pacientes" /></svg></span>
+            <div>
+                <h2>Registrar un paciente</h2>
+                <p>Ficha personal, contacto y contacto de emergencia.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <ol class="help-steps">
+                <li>Entra al módulo <strong>Pacientes</strong>.</li>
+                <li>Presiona <strong>+ Registrar paciente</strong>.</li>
+                <li>Completa <strong>Información personal</strong>: nombres, apellidos, identificación, fecha de nacimiento, sexo y tipo de sangre.</li>
+                <li>Completa <strong>Información de contacto</strong>: teléfono, correo electrónico y dirección.</li>
+                <li>Completa <strong>Contacto de emergencia</strong>: nombre, teléfono y relación.</li>
+                <li>Si tu rol tiene <strong>HistoriaClinica.Crear</strong>, registra las alergias o marca <strong>«El paciente no refiere alergias»</strong>.</li>
+                <li>Presiona <strong>Guardar paciente</strong>. El sistema abre la ficha del paciente.</li>
+            </ol>
+            <p class="help-text">
+                Para dar de baja a un paciente sin perder su información, edítalo y cambia su estado a
+                <strong>Inactivo</strong>. Dejará de aparecer en las listas para nuevas citas.
+            </p>
+        </div>
+    </section>
+
+    <section class="help-topic" id="odontologos">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-odontologos" /></svg></span>
+            <div>
+                <h2>Registrar un odontólogo</h2>
+                <p>Los profesionales que atienden citas y firman consultas.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <ol class="help-steps">
+                <li>Entra al módulo <strong>Odontólogos</strong>.</li>
+                <li>Presiona <strong>+ Registrar odontólogo</strong>.</li>
+                <li>Completa nombres, apellidos, número de licencia, especialidad, teléfono y correo profesional.</li>
+                <li>Guarda el registro. Solo los odontólogos <strong>activos</strong> aparecen al agendar citas o registrar consultas.</li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="help-topic" id="citas">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-citas" /></svg></span>
+            <div>
+                <h2>Agendar una cita</h2>
+                <p>Programación, atención y seguimiento de citas.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <ol class="help-steps">
+                <li>Entra al módulo <strong>Citas</strong> y presiona <strong>+ Agendar cita</strong>.</li>
+                <li>Selecciona el paciente activo y el odontólogo activo.</li>
+                <li>Elige la fecha. Las citas se programan de <strong>lunes a viernes</strong>.</li>
+                <li>Define la hora de inicio y de fin. El horario es de 8:00 AM a 6:00 PM y no se cruza con el almuerzo de 12:00 a 2:00 PM.</li>
+                <li>Selecciona el <strong>motivo</strong> de la cita en la lista categorizada.</li>
+                <li>Presiona <strong>Guardar cita</strong>.</li>
+            </ol>
+            <p class="help-text">
+                El sistema impide que un odontólogo o un paciente tengan dos citas que se solapen.
+                Al editar una cita puedes cambiar el odontólogo, la hora y el estado; el paciente, la fecha y el motivo quedan bloqueados.
+            </p>
+            <div class="help-callout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"></path>
+                </svg>
+                <span>
+                    Al abrir el detalle de la cita, presiona <strong>Marcar como atendida</strong>. El sistema crea
+                    automáticamente la consulta clínica vinculada, lista para completar el diagnóstico.
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="help-topic help-topic--guides" id="historia-clinica">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-historia" /></svg></span>
+            <div>
+                <h2>Historia clínica y consultas</h2>
+                <p>Antecedentes del paciente y registro de cada consulta.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <h3 class="help-subtitle">Actualizar antecedentes</h3>
+            <ol class="help-steps">
+                <li>Entra a <strong>Historia clínica</strong> y busca al paciente por nombre o apellido.</li>
+                <li>En la pestaña <strong>Historia general</strong>, pulsa el lápiz ✏️ de <strong>Antecedentes médicos</strong> u <strong>Antecedentes odontológicos</strong>.</li>
+                <li>Edita alergias, enfermedades, medicamentos, hábitos u observaciones.</li>
+                <li>Presiona <strong>Guardar cambios</strong> o <strong>Cancelar</strong>.</li>
+            </ol>
+
+            <h3 class="help-subtitle">Registrar una consulta</h3>
+            <ol class="help-steps">
+                <li>En la pestaña <strong>Consultas</strong>, presiona <strong>+ Nueva consulta</strong>.</li>
+                <li>Selecciona el odontólogo tratante y la fecha (no puede ser futura).</li>
+                <li>Completa el <strong>motivo</strong> y el <strong>diagnóstico</strong>, que son obligatorios.</li>
+                <li>Completa el plan de tratamiento y las observaciones si aplica.</li>
+                <li>Presiona <strong>Guardar consulta</strong>.</li>
+            </ol>
+            <p class="help-text">
+                Una consulta nace <strong>Abierta</strong>. Mientras siga abierta puedes usar <strong>Completar consulta</strong>.
+                Al terminar, <strong>Cerrar consulta</strong> la deja de solo lectura.
+            </p>
+        </div>
+    </section>
+
+    <section class="help-topic help-topic--guides" id="plan-tratamiento">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-tratamientos" /></svg></span>
+            <div>
+                <h2>Armar el plan de tratamiento</h2>
+                <p>Convierte el plan de la consulta en tratamientos realizados del paciente.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <ol class="help-steps">
+                <li>Abre la consulta en <strong>Historia clínica → Consultas</strong> y presiona <strong>+ Nueva consulta</strong> o <strong>Completar consulta</strong>.</li>
+                <li>En <strong>Plan de tratamiento</strong>, elige uno o más tratamientos del desplegable del catálogo. Cada uno aparece como una etiqueta.</li>
+                <li>Quita una etiqueta con su botón <strong>×</strong> si cambiaste de opinión.</li>
+                <li>Presiona <strong>Guardar consulta</strong>.</li>
+            </ol>
+            <div class="help-callout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"></path>
+                </svg>
+                <span>
+                    Cada tratamiento del plan se registra como <strong>tratamiento realizado</strong> del paciente, en estado
+                    <strong>En proceso</strong>, con el precio vigente del catálogo y enlazado a la consulta. Si completas
+                    la consulta después, no se duplica lo que ya estaba registrado.
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="help-topic help-topic--guides" id="tratamientos">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-tratamientos" /></svg></span>
+            <div>
+                <h2>Catálogo y tratamientos realizados</h2>
+                <p>Servicios que ofrece la clínica y los que se aplican a cada paciente.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <h3 class="help-subtitle">Crear un tratamiento del catálogo</h3>
+            <ol class="help-steps">
+                <li>Entra a <strong>Tratamientos</strong> y selecciona la pestaña <strong>Catálogo</strong>.</li>
+                <li>Presiona <strong>+ Nuevo tratamiento</strong>.</li>
+                <li>Escribe el nombre, la descripción y el precio base en RD$.</li>
+                <li>Marca el estado <strong>Activo</strong> o <strong>Inactivo</strong> y guarda.</li>
+            </ol>
+
+            <h3 class="help-subtitle">Registrar un tratamiento realizado</h3>
+            <ol class="help-steps">
+                <li>En <strong>Tratamientos</strong>, selecciona la pestaña <strong>Realizados</strong>.</li>
+                <li>Presiona <strong>+ Registrar tratamiento</strong>.</li>
+                <li>Selecciona el paciente, el odontólogo y el tratamiento. El precio se carga del catálogo.</li>
+                <li>Indica la fecha, la pieza dental (opcional) y, si aplica, la consulta.</li>
+                <li>Presiona <strong>Guardar</strong>.</li>
+            </ol>
+
+            <h3 class="help-subtitle">Cerrar o corregir un tratamiento</h3>
+            <p class="help-text">
+                Desde el detalle del tratamiento usa <strong>Marcar completado</strong> cuando termine clínicamente
+                (los pagos no lo completan por sí solos), <strong>Reabrir tratamiento</strong> para volver a
+                <strong>En proceso</strong>, o <strong>Cancelar tratamiento</strong> si aún no tiene pagos.
+            </p>
+        </div>
+    </section>
+
+    <section class="help-topic help-topic--guides" id="pagos">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pagos" /></svg></span>
+            <div>
+                <h2>Registrar un pago</h2>
+                <p>Cobros asociados a un tratamiento realizado.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <ol class="help-steps">
+                <li>Entra al módulo <strong>Pagos</strong>.</li>
+                <li>Busca el tratamiento con saldo pendiente. Puedes filtrar por estado.</li>
+                <li>En la fila del tratamiento, presiona <strong>+ Pago</strong>.</li>
+                <li>Indica fecha, monto, método (<strong>Efectivo</strong>, <strong>Tarjeta</strong> o <strong>Transferencia</strong>) y observaciones.</li>
+                <li>Presiona <strong>Registrar pago</strong>.</li>
+            </ol>
+            <p class="help-text">
+                El pago siempre se asocia a un tratamiento, no directamente a una cita. El monto no puede superar
+                el saldo pendiente; al cubrir el total, el tratamiento queda <strong>Pagado</strong>.
+            </p>
+        </div>
+    </section>
+
+    <section class="help-topic help-topic--guides" id="odontograma">
+        <div class="help-topic-head">
+            <span class="help-topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-odontograma" /></svg></span>
+            <div>
+                <h2>Actualizar el odontograma</h2>
+                <p>Estado de las 32 piezas dentales con numeración FDI.</p>
+            </div>
+        </div>
+        <div class="help-topic-body">
+            <ol class="help-steps">
+                <li>Entra al módulo <strong>Odontograma</strong> y busca un paciente activo.</li>
+                <li>Selecciona una pieza dental en el mapa.</li>
+                <li>Cambia su estado y agrega las observaciones necesarias.</li>
+                <li>Presiona <strong>Guardar cambios</strong>.</li>
+            </ol>
+            <p class="help-text">
+                Estados disponibles: <strong>Sano</strong>, <strong>Caries</strong>, <strong>Restauración</strong>,
+                <strong>Ausente</strong>, <strong>Fracturado</strong> y <strong>Tratamiento realizado</strong>.
+                Editar requiere el permiso <strong>Odontograma.Editar</strong>.
+            </p>
+        </div>
+    </section>
+
+    <div class="help-footer">
+        <span class="help-footer-note">¿Te falta algún proceso? Revisa las preguntas frecuentes o contacta soporte.</span>
+        <a class="help-back-link" href="/centro-ayuda">← Volver al Centro de Ayuda</a>
     </div>
-</div>
 
-
-<section class="form-panel">
-    <div class="section-heading">
-        <h2>Antes de comenzar</h2>
-    </div>
-    <p>
-        Las opciones que ves en el menú y los botones disponibles dependen de los
-        permisos de tu rol. Si una acción no aparece, solicita al administrador que
-        revise tus permisos en <strong>Roles y permisos</strong>.
-    </p>
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Registrar un paciente</h2>
-    </div>
-
-    <ol>
-        <li>Entrar al módulo <strong>Pacientes</strong>.</li>
-        <li>Seleccionar <strong>Nuevo paciente</strong>.</li>
-        <li>Completar <strong>Información personal</strong>: nombres, apellidos, identificación, fecha de nacimiento, sexo y tipo de sangre.</li>
-        <li>Completar <strong>Información de contacto</strong>: teléfono, correo electrónico y dirección.</li>
-        <li>Completar <strong>Contacto de emergencia</strong>: nombre, teléfono y relación.</li>
-        <li>Si tu rol tiene el permiso <strong>HistoriaClinica.Crear</strong>, registrar las alergias o marcar <strong>“El paciente no refiere alergias”</strong>.</li>
-        <li>Presionar <strong>Guardar paciente</strong>. El sistema abre la ficha del paciente.</li>
-    </ol>
-
-</section>
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Crear una cita</h2>
-    </div>
-
-    <ol>
-        <li>Entrar al módulo <strong>Citas</strong>.</li>
-        <li>Seleccionar <strong>Nueva cita</strong> o <strong>Agendar cita</strong>.</li>
-        <li>Seleccionar el paciente (solo aparecen pacientes activos).</li>
-        <li>Seleccionar el odontólogo (solo aparecen odontólogos activos).</li>
-        <li>Seleccionar la fecha. Las citas solo se programan de lunes a viernes.</li>
-        <li>Seleccionar la hora de inicio y la hora de fin. El horario es de 8:00 AM a 6:00 PM y no se cruza con el almuerzo de 12:00 a 2:00 PM.</li>
-        <li>Seleccionar el <strong>Motivo de la cita</strong> en la lista categorizada.</li>
-        <li>Presionar <strong>Guardar cita</strong>.</li>
-    </ol>
-
-    <p>
-        El sistema impide que un odontólogo o un paciente tenga dos citas que se
-        solapen en el mismo horario. Al editar una cita solo se pueden cambiar el
-        odontólogo, la hora y el estado; el paciente, la fecha y el motivo quedan
-        bloqueados.
-    </p>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Registrar un tratamiento del catálogo</h2>
-    </div>
-
-    <ol>
-        <li>Entrar al módulo <strong>Tratamientos</strong>.</li>
-        <li>Seleccionar la pestaña <strong>Catálogo</strong>.</li>
-        <li>Presionar <strong>+ Nuevo tratamiento</strong>.</li>
-        <li>Introducir el nombre, la descripción y el precio base en RD$.</li>
-        <li>Seleccionar el estado <strong>Activo</strong> o <strong>Inactivo</strong>.</li>
-        <li>Presionar <strong>Guardar</strong>.</li>
-    </ol>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Registrar un tratamiento realizado</h2>
-    </div>
-
-    <ol>
-        <li>En <strong>Tratamientos</strong>, seleccionar la pestaña <strong>Realizados</strong>.</li>
-        <li>Presionar <strong>+ Registrar tratamiento</strong>.</li>
-        <li>Seleccionar el paciente y el odontólogo.</li>
-        <li>Seleccionar el tratamiento del catálogo. El precio se carga automáticamente.</li>
-        <li>Indicar la fecha, la pieza dental (opcional) y el precio.</li>
-        <li>Agregar observaciones si es necesario.</li>
-        <li>Presionar <strong>Guardar</strong>.</li>
-    </ol>
-
-    <p>
-        El tratamiento se registra en estado <strong>En proceso</strong>. Se completa
-        automáticamente cuando se cubre su precio total con pagos. Un tratamiento
-        con pagos registrados no se puede cancelar.
-    </p>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Registrar un pago</h2>
-    </div>
-
-    <ol>
-        <li>Entrar al módulo <strong>Pagos</strong>.</li>
-        <li>Buscar el tratamiento que tenga saldo pendiente y usar el filtro de estado si es necesario.</li>
-        <li>En la fila del tratamiento, presionar <strong>+ Pago</strong>.</li>
-        <li>Introducir la fecha, el monto, el método de pago y las observaciones.</li>
-        <li>Presionar <strong>Registrar pago</strong>.</li>
-    </ol>
-
-    <p>
-        El pago siempre se asocia a un tratamiento realizado, no directamente a una
-        cita. El monto no puede superar el saldo pendiente y, al cubrir el total, el
-        saldo queda en cero.
-    </p>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Registrar o actualizar la historia clínica</h2>
-    </div>
-
-    <ol>
-        <li>Entrar al módulo <strong>Historia clínica</strong>.</li>
-        <li>Buscar al paciente por nombre o apellido y seleccionarlo.</li>
-        <li>En la pestaña <strong>Historia general</strong>, pulsar el lápiz ✏️ de <strong>Antecedentes médicos</strong> o <strong>Antecedentes odontológicos</strong>.</li>
-        <li>Editar los campos correspondientes: alergias, enfermedades, medicamentos, antecedentes, hábitos u observaciones.</li>
-        <li>Presionar <strong>Guardar cambios</strong> o <strong>Cancelar</strong> para descartar.</li>
-    </ol>
-
-    <p>
-        Solo se edita una sección a la vez y se requiere el permiso
-        <strong>HistoriaClinica.Editar</strong>. Los cambios importantes quedan
-        registrados en la auditoría.
-    </p>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Registrar una consulta clínica</h2>
-    </div>
-
-    <ol>
-        <li>En <strong>Historia clínica</strong>, abrir la pestaña <strong>Consultas</strong>.</li>
-        <li>Presionar <strong>+ Nueva consulta</strong>.</li>
-        <li>Seleccionar el odontólogo tratante y la fecha (no puede ser futura).</li>
-        <li>Completar el motivo, el diagnóstico, el plan de tratamiento y las observaciones.</li>
-        <li>Presionar <strong>Guardar consulta</strong>.</li>
-    </ol>
-
-    <p>
-        El odontólogo, el motivo y el diagnóstico son obligatorios. La consulta nace
-        en estado <strong>Abierta</strong>. Mientras siga abierta se puede usar
-        <strong>Completar consulta</strong>; después se cierra con
-        <strong>Cerrar consulta</strong> y queda de solo lectura.
-    </p>
-
-    <p>
-        Cuando una cita se marca como <strong>Atendida</strong>, el sistema crea
-        automáticamente la consulta clínica vinculada a esa cita.
-    </p>
-
-</section>
-
-
-<section class="form-panel">
-
-    <div class="section-heading">
-        <h2>Actualizar el odontograma</h2>
-    </div>
-
-    <ol>
-        <li>Entrar al módulo <strong>Odontograma</strong>.</li>
-        <li>Buscar y seleccionar un paciente activo.</li>
-        <li>Seleccionar una pieza dental del mapa (numeración FDI).</li>
-        <li>Cambiar el estado y agregar las observaciones necesarias.</li>
-        <li>Presionar <strong>Guardar cambios</strong>.</li>
-    </ol>
-
-    <p>
-        Los estados disponibles son: Sano, Caries, Restauración, Ausente, Fracturado
-        y Tratamiento realizado. La edición requiere el permiso
-        <strong>Odontograma.Editar</strong>.
-    </p>
-
-</section>
-
-<div class="form-actions">
-    <a class="cancel-action" href="/centro-ayuda">
-        Volver al Centro de Ayuda
-    </a>
 </div>
 
 @code {

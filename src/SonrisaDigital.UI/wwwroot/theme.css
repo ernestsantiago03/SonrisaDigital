@@ -1205,112 +1205,517 @@ body {
     color: #7dd3fc;
 }
 
-/* Secciones internas del Centro de Ayuda */
-.app-content .help-section {
-    margin-bottom: 1.35rem;
-    padding: 1.35rem 1.4rem;
+/* Páginas internas del Centro de Ayuda: mismo lenguaje visual que el índice */
+.app-content .help-hero {
+    position: relative;
+    margin-bottom: 1.25rem;
+    padding: 1.6rem 1.8rem;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 60%, #0369a1 100%);
+    box-shadow: var(--shadow-card);
+    color: #f8fafc;
+}
+
+.app-content .help-hero::after {
+    position: absolute;
+    top: -70px;
+    right: -50px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.18);
+    content: "";
+    pointer-events: none;
+}
+
+.app-content .help-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.app-content .help-hero-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin-bottom: .9rem;
+    color: #bae6fd;
+    font-size: .76rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.app-content .help-hero-back:hover {
+    color: #ffffff;
+}
+
+.app-content .help-hero h1 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.app-content .help-hero p {
+    max-width: 62ch;
+    margin: .45rem 0 0;
+    color: #cbd5e1;
+    font-size: .86rem;
+    line-height: 1.6;
+}
+
+.app-content .help-hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-top: 1rem;
+}
+
+.app-content .help-hero-chip {
+    display: inline-flex;
+    padding: .28rem .65rem;
+    border: 1px solid rgba(186, 230, 253, 0.25);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e0f2fe;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.app-content .help-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
+}
+
+.app-content .help-toc a {
+    display: inline-flex;
+    align-items: center;
+    padding: .42rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: .76rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color .15s ease, color .15s ease;
+}
+
+.app-content .help-toc a:hover {
+    border-color: #7dd3fc;
+    color: #0369a1;
+}
+
+.app-content .help-topic {
+    --help-accent: #0284c7;
+    --help-tint: #e0f2fe;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    scroll-margin-top: 1rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow-card);
 }
 
-.app-content .help-section-header {
-    margin: 0 0 1rem;
-    padding: 0 0 .9rem;
+.app-content .help-topic--guides { --help-accent: #0d9488; --help-tint: #ccfbf1; }
+.app-content .help-topic--trouble { --help-accent: #d97706; --help-tint: #fef3c7; }
+.app-content .help-topic--modules { --help-accent: #7c3aed; --help-tint: #ede9fe; }
+.app-content .help-topic--security { --help-accent: #e11d48; --help-tint: #ffe4e6; }
+.app-content .help-topic--owner { --help-accent: #0f766e; --help-tint: #ccfbf1; }
+
+.app-content .help-topic-head {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: 1rem 1.3rem;
     border-bottom: 1px solid var(--line-soft);
+    background: linear-gradient(90deg, var(--help-tint) 0%, var(--surface) 70%);
 }
 
-.app-content .help-section-header h2 {
+.app-content .help-topic-icon {
+    display: inline-flex;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--help-accent);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.app-content .help-topic-icon svg,
+.app-content .help-module-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.app-content .help-topic-head h2 {
     margin: 0;
     color: var(--text);
-    font-size: 1rem;
+    font-size: .98rem;
     font-weight: 800;
     letter-spacing: -0.01em;
 }
 
-.app-content .help-section-header p {
-    margin: .22rem 0 0;
+.app-content .help-topic-head p {
+    margin: .15rem 0 0;
     color: var(--text-muted);
-    font-size: 0.8rem;
-    line-height: 1.5;
+    font-size: .78rem;
 }
 
-.app-content .faq-list {
-    display: flex;
-    flex-direction: column;
-    gap: .65rem;
+.app-content .help-topic-body {
+    padding: 1.1rem 1.3rem 1.25rem;
 }
 
-.app-content .faq-item {
-    padding: .9rem 1rem;
-    border: 1px solid var(--line-soft);
-    border-radius: 14px;
-    background: var(--surface-soft);
-}
-
-.app-content .faq-item h3 {
-    margin: 0 0 .3rem;
-    color: var(--text);
-    font-size: 0.86rem;
-    font-weight: 700;
-}
-
-.app-content .faq-item p {
-    margin: 0;
+.app-content .help-text {
+    margin: 0 0 .85rem;
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: .82rem;
     line-height: 1.6;
 }
 
-.app-content .help-question {
-    margin-bottom: .65rem;
-    padding: .9rem 1rem;
-    border: 1px solid var(--line-soft);
-    border-radius: 14px;
-    background: var(--surface-soft);
-}
-
-.app-content .help-question:last-of-type {
+.app-content .help-text:last-child {
     margin-bottom: 0;
 }
 
-.app-content .help-question h3 {
-    margin: 0 0 .25rem;
+.app-content .help-text strong {
     color: var(--text);
-    font-size: 0.86rem;
-    font-weight: 700;
 }
 
-.app-content .help-question p {
-    margin: 0;
+.app-content .help-steps {
+    display: grid;
+    gap: .55rem;
+    margin: 0 0 .85rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: help-step;
+}
+
+.app-content .help-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .7rem .85rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--surface-soft);
     color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: .82rem;
     line-height: 1.55;
 }
 
-.app-content .help-page .form-panel > p,
-.app-content .help-page .form-panel > ul {
-    margin: 0;
-    padding: 1rem 1.35rem 1.2rem;
+.app-content .help-steps li::before {
+    display: grid;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--help-accent);
+    color: #ffffff;
+    content: counter(help-step);
+    counter-increment: help-step;
+    font-size: .74rem;
+    font-weight: 800;
+}
+
+.app-content .help-steps li strong {
+    color: var(--text);
+}
+
+.app-content .help-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    margin: 0 0 .85rem;
+    padding: .85rem 1rem;
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    background: #f0f9ff;
+    color: #0c4a6e;
+    font-size: .8rem;
+    line-height: 1.55;
+}
+
+.app-content .help-callout svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.app-content .help-callout--warn {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.app-content .help-callout strong {
+    color: inherit;
+}
+
+.app-content .help-faq {
+    display: grid;
+    gap: .5rem;
+}
+
+.app-content .help-faq details {
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--surface);
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.app-content .help-faq details[open] {
+    border-color: #bae6fd;
+    background: #f8fdff;
+}
+
+.app-content .help-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .85rem 1rem;
+    color: var(--text);
+    font-size: .86rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.app-content .help-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.app-content .help-faq summary::after {
+    display: grid;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--help-tint);
+    color: var(--help-accent);
+    content: "+";
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.app-content .help-faq details[open] summary::after {
+    content: "–";
+}
+
+.app-content .help-faq-answer {
+    padding: 0 1rem 1rem;
     color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: .82rem;
     line-height: 1.6;
 }
 
-.app-content .help-page .form-panel > ul {
-    padding-left: 2.6rem;
+.app-content .help-faq-answer strong {
+    color: var(--text);
 }
 
-.app-content .help-back {
-    margin-top: 1.2rem;
+.app-content .help-issues {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: .75rem;
 }
 
-.app-content .help-page .form-actions {
+.app-content .help-issue {
+    padding: .9rem 1rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--surface-soft);
+}
+
+.app-content .help-issue h3 {
+    margin: 0 0 .3rem;
+    color: var(--text);
+    font-size: .86rem;
+    font-weight: 800;
+}
+
+.app-content .help-issue p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .8rem;
+    line-height: 1.6;
+}
+
+.app-content .help-issue p strong {
+    color: var(--text);
+}
+
+.app-content .help-module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: .75rem;
+}
+
+.app-content .help-module {
+    --help-accent: #0284c7;
+    --help-tint: #e0f2fe;
     display: flex;
+    flex-direction: column;
     gap: .65rem;
-    margin-top: 1rem;
-    padding: 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.app-content .help-module:hover {
+    transform: translateY(-2px);
+    border-color: #bae6fd;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.app-content .help-module-head {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+}
+
+.app-content .help-module-head h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: .9rem;
+    font-weight: 800;
+}
+
+.app-content .help-module-icon {
+    display: inline-flex;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--help-tint);
+    color: var(--help-accent);
+}
+
+.app-content .help-module-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.app-content .help-module p {
+    flex: 1;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .8rem;
+    line-height: 1.55;
+}
+
+.app-content .help-perms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+
+.app-content .help-perm {
+    display: inline-flex;
+    padding: .18rem .45rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: .68rem;
+}
+
+.app-content .help-contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: .75rem;
+}
+
+.app-content .help-contact {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: 1rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    background: var(--surface-soft);
+}
+
+.app-content .help-contact span {
+    display: block;
+    color: var(--text-muted);
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.app-content .help-contact strong {
+    display: block;
+    margin-top: .15rem;
+    color: var(--text);
+    font-size: .86rem;
+}
+
+.app-content .help-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1.25rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line-soft);
+}
+
+.app-content .help-footer-note {
+    color: var(--text-muted);
+    font-size: .78rem;
+}
+
+.app-content .help-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .55rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: .8rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color .15s ease, color .15s ease;
+}
+
+.app-content .help-back-link:hover {
+    border-color: #7dd3fc;
+    color: #0369a1;
+}
+
+@media (max-width: 700px) {
+    .app-content .help-hero {
+        padding: 1.2rem;
+    }
+
+    .app-content .help-hero h1 {
+        font-size: 1.3rem;
+    }
 }
 
 @media (max-width: 1100px) {
