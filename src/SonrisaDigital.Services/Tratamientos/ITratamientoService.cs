@@ -34,6 +34,19 @@ public interface ITratamientoService
 
     Task<int> CreateRealizadoAsync(TratamientoRealizadoFormDto model, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Registra como tratamientos realizados los tratamientos del catálogo incluidos en el plan
+    /// de una consulta clínica. Los que ya estaban asociados a esa consulta se omiten para no
+    /// duplicarlos. Devuelve cuántos se registraron. Requiere el permiso Tratamientos.Crear.
+    /// </summary>
+    Task<int> RegistrarRealizadosDeConsultaAsync(
+        int consultaId,
+        int pacienteId,
+        int odontologoId,
+        DateOnly fecha,
+        IReadOnlyCollection<int> tratamientoIds,
+        CancellationToken cancellationToken = default);
+
     Task UpdateRealizadoAsync(TratamientoRealizadoFormDto model, CancellationToken cancellationToken = default);
 
     Task CancelarRealizadoAsync(int id, CancellationToken cancellationToken = default);

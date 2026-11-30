@@ -171,6 +171,14 @@ public sealed class TratamientoRepository(ApplicationDbContext dbContext) : ITra
         await dbContext.TratamientosRealizados.AddAsync(tratamiento, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<int>> GetTratamientoIdsByConsultaAsync(int consultaId, CancellationToken cancellationToken = default) =>
+        await dbContext.TratamientosRealizados
+            .AsNoTracking()
+            .Where(tratamiento => tratamiento.ConsultaId == consultaId)
+            .Select(tratamiento => tratamiento.TratamientoId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
     // =====================================================================
     // Catálogos de apoyo
     // =====================================================================

@@ -61,6 +61,60 @@ public sealed class TratamientoConsultaTests(SqlServerFixture fixture) : IClassF
             servicio.CreateRealizadoAsync(Formulario(paciente.Id, odontologo.Id, catalogo.Id, consultaDeOtro)));
     }
 
+    [Fact]
+    public async Task LosTratamientosDelPlanSeEnlazanALaConsulta()
+    {
+        var (paciente, odontologo, catalogo) = await PrepararAsync();
+        var consultaId = await CrearConsultaAsync(paciente.Id, odontologo.Id);
+        await using var provider = await CrearProveedorAsync();
+        var servicio = provider.GetRequiredService<ITratamientoService>();
+
+        var registrados = await servicio.RegistrarRealizadosDeConsultaAsync(
+            consultaId,
+            paciente.Id,
+            odontologo.Id,
+            RelojNegocio.HoyDateOnly(),
+            [catalogo.Id]);
+
+        Assert.Equal(1, registrados);
+
+        await using var comprobacion = fixture.CreateContext();
+        var guardado = await comprobacion.TratamientosRealizados
+            .SingleAsync(item => item.ConsultaId == consultaId);
+
+        Assert.Equal(catalogo.Id, guardado.TratamientoId);
+        Assert.Equal(catalogo.PrecioBase, guardado.Precio);
+    }
+
+    [Fact]
+    public async Task LosTratamientosDelPlanNoSeDuplicanAlCompletarLaConsulta()
+    {
+        var (paciente, odontologo, catalogo) = await PrepararAsync();
+        var consultaId = await CrearConsultaAsync(paciente.Id, odontologo.Id);
+        await using var provider = await CrearProveedorAsync();
+        var servicio = provider.GetRequiredService<ITratamientoService>();
+
+        await servicio.RegistrarRealizadosDeConsultaAsync(
+            consultaId,
+            paciente.Id,
+            odontologo.Id,
+            RelojNegocio.HoyDateOnly(),
+            [catalogo.Id]);
+
+        var segundaVez = await servicio.RegistrarRealizadosDeConsultaAsync(
+            consultaId,
+            paciente.Id,
+            odontologo.Id,
+            RelojNegocio.HoyDateOnly(),
+            [catalogo.Id]);
+
+        Assert.Equal(0, segundaVez);
+
+        await using var comprobacion = fixture.CreateContext();
+        Assert.Equal(1, await comprobacion.TratamientosRealizados
+            .CountAsync(item => item.ConsultaId == consultaId));
+    }
+
     private async Task<(Paciente Paciente, Odontologo Odontologo, Tratamiento Catalogo)> PrepararAsync()
     {
         await using var db = fixture.CreateContext();
