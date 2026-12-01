@@ -293,8 +293,9 @@ internal sealed class StubPagoRepository(PagoTotales totales) : IPagoRepository
         CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 
-    public Task<IReadOnlyList<Pago>> GetHistorialAsync(
-        int cantidad,
+    public Task<PagedResult<Pago>> GetHistorialPagedAsync(
+        int page,
+        int pageSize,
         CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 
@@ -437,10 +438,11 @@ internal sealed class BarrierPagoRepository(IPagoRepository interno, AsyncBarrie
         CancellationToken cancellationToken = default) =>
         interno.GetByPacienteAsync(pacienteId, cancellationToken);
 
-    public Task<IReadOnlyList<Pago>> GetHistorialAsync(
-        int cantidad,
+    public Task<PagedResult<Pago>> GetHistorialPagedAsync(
+        int page,
+        int pageSize,
         CancellationToken cancellationToken = default) =>
-        interno.GetHistorialAsync(cantidad, cancellationToken);
+        interno.GetHistorialPagedAsync(page, pageSize, cancellationToken);
 
     public Task AddAsync(Pago pago, CancellationToken cancellationToken = default) =>
         interno.AddAsync(pago, cancellationToken);

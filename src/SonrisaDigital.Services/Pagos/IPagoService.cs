@@ -40,9 +40,10 @@ public interface IPagoService
         int pageSize = 10,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Últimos pagos registrados, del más reciente al más antiguo.</summary>
-    Task<IReadOnlyList<PagoHistorialDto>> GetHistorialAsync(
-        int cantidad = 10,
+    /// <summary>Página del historial de pagos, del más reciente al más antiguo.</summary>
+    Task<PagedResult<PagoHistorialDto>> GetHistorialPagedAsync(
+        int page = 1,
+        int pageSize = 10,
         CancellationToken cancellationToken = default);
 
     /// <summary>

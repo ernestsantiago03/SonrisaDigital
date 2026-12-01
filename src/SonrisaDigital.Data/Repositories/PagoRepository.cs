@@ -25,7 +25,7 @@ namespace SonrisaDigital.Data.Repositories;
 ///
 /// Orden de lectura del archivo:
 ///  1) Consultas de lectura  → GetTotalesAsync, GetTratamientosAsync, GetDetalleAsync,
-///                              GetByPacienteAsync, GetHistorialAsync
+///                              GetByPacienteAsync, GetHistorialPagedAsync
 ///  2) Antes de escribir     → GetTratamientoAsync (esta sí rastrea cambios)
 ///  3) Escritura             → AddAsync, SaveChangesAsync
 /// </summary>
@@ -242,13 +242,23 @@ public sealed class PagoRepository(ApplicationDbContext dbContext) : IPagoReposi
             .ToListAsync(cancellationToken);
 
     /// <summary>
-    /// Últimos pagos registrados (con su tratamiento, paciente y usuario), del más reciente
-    /// al más antiguo.
+    /// Página del historial de pagos (con su tratamiento, paciente y usuario), del más
+    /// reciente al más antiguo. Primero cuenta todos los pagos y después trae solo los
+    /// de la página solicitada.
     /// </summary>
-    public async Task<IReadOnlyList<Pago>> GetHistorialAsync(
-        int cantidad,
-        CancellationToken cancellationToken = default) =>
-        await dbContext.Pagos
+    public async Task<PagedResult<Pago>> GetHistorialPagedAsync(
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var total = await dbContext.Pagos
+            .AsNoTracking()
+            .CountAsync(cancellationToken);
+
+        var items = await dbContext.Pagos
             .AsNoTracking()
             // De cada pago se sube hasta su tratamiento, y de ahí hasta el paciente.
             .Include(payment => payment.TratamientoRealizado)
@@ -259,9 +269,12 @@ public sealed class PagoRepository(ApplicationDbContext dbContext) : IPagoReposi
             .Include(payment => payment.Usuario)
             .OrderByDescending(payment => payment.Fecha)
             .ThenByDescending(payment => payment.Id)
-            // Take(cantidad) = "los primeros N de esta lista ya ordenada" (SQL: TOP N).
-            .Take(cantidad)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync(cancellationToken);
+
+        return new PagedResult<Pago>(items, total, page, pageSize);
+    }
 
     // =========================================================================================
     // 2) OPERACIONES DE ESCRITURA  →  guardan cambios en la base de datos

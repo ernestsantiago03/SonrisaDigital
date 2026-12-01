@@ -171,7 +171,11 @@
 
     <section class="table-panel">
         <div class="table-summary">Historial de pagos recientes</div>
-        @if (historial.Count == 0)
+        @if (loading)
+        {
+            <div class="table-state">Cargando historial...</div>
+        }
+        else if (historial.Items.Count == 0)
         {
             <div class="table-state">Aún no se han registrado pagos.</div>
         }
@@ -191,7 +195,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var pago in historial)
+                        @foreach (var pago in historial.Items)
                         {
                             <tr>
                                 <td class="mono muted">@pago.Fecha.ToString("dd/MM/yyyy")</td>
@@ -210,6 +214,15 @@
                     </tbody>
                 </table>
             </div>
+        }
+
+        @if (!loading && historial.Total > 0)
+        {
+            <PaginationFooter Page="historial.Page"
+                              TotalPages="historial.TotalPages"
+                              Total="historial.Total"
+                              ItemLabel="pago(s) registrado(s)"
+                              OnPageChange="IrAPaginaHistorialAsync" />
         }
     </section>
 </div>
@@ -280,11 +293,12 @@
     // ESTADO DE LA PANTALLA  →  las variables que recuerdan lo que está pasando
     // =========================================================================================
 
-    private const int PageSize = 10;                                  // filas por página de la tabla principal
+    private const int PageSize = 10;                                  // filas por página de ambas tablas
     private PagosResumenDto resumen = new(0, 0, 0, 0);              // los 4 números de las tarjetas
     private PagedResult<TratamientoPagoListItemDto> tratamientos =  // filas de la tabla principal
         PagedResult<TratamientoPagoListItemDto>.Empty(PageSize);
-    private List<PagoHistorialDto> historial = [];                  // filas del historial de pagos
+    private PagedResult<PagoHistorialDto> historial =                // filas del historial de pagos
+        PagedResult<PagoHistorialDto>.Empty(PageSize);
     private RegistrarPagoDto nuevoPago = new();                     // el formulario de la ventana de pago
     private TratamientoPagoListItemDto? pagoSeleccionado;           // la fila sobre la que se está pagando
     private EstadoFinanciero? estadoSeleccionado;                   // filtro: Pagado / Pago parcial / Pendiente
@@ -338,8 +352,8 @@
                 tratamientos.Page,
                 PageSize);
 
-            // Paso 4: los últimos 10 pagos para la tabla de historial.
-            historial = (await PagoService.GetHistorialAsync(10)).ToList();
+            // Paso 4: la página actual del historial de pagos (10 por página).
+            historial = await PagoService.GetHistorialPagedAsync(historial.Page, PageSize);
         }
         catch (Exception ex)
         {
@@ -369,6 +383,17 @@
         }
 
         tratamientos = tratamientos with { Page = page };
+        await LoadAsync();
+    }
+
+    private async Task IrAPaginaHistorialAsync(int page)
+    {
+        if (page < 1 || page > historial.TotalPages)
+        {
+            return;
+        }
+
+        historial = historial with { Page = page };
         await LoadAsync();
     }
 
@@ -444,7 +469,9 @@
             pagoSeleccionado = null;
             successMessage = $"Pago registrado correctamente para {paciente}.";
 
-            // Paso 3: recargar la pantalla para ver los saldos ya actualizados.
+            // Paso 3: recargar la pantalla para ver los saldos ya actualizados. El pago
+            // nuevo es el más reciente, así que el historial vuelve a su primera página.
+            historial = historial with { Page = 1 };
             await LoadAsync();
         }
         catch (InvalidOperationException ex)

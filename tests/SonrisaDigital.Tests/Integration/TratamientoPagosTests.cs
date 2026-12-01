@@ -10,6 +10,7 @@ using SonrisaDigital.Services.Auditoria;
 using SonrisaDigital.Services.Autenticacion;
 using SonrisaDigital.Services.Autorizacion;
 using SonrisaDigital.Services.Catalogos;
+using SonrisaDigital.Services.Pagos;
 using SonrisaDigital.Services.Tratamientos;
 using SonrisaDigital.Services.Tratamientos.DTOs;
 using SonrisaDigital.Tests.Support;
@@ -153,6 +154,45 @@ public sealed class TratamientoPagosTests(SqlServerFixture fixture)
             ids);
     }
 
+    [Fact]
+    public async Task ElHistorialDePagosSePaginaDeDiezEnDiez()
+    {
+        await using var db = fixture.CreateContext();
+        var usuario = await TestData.AsegurarUsuarioAsync(db);
+        var paciente = await TestData.CrearPacienteAsync(db);
+        var odontologo = await TestData.CrearOdontologoAsync(db);
+        var catalogo = await TestData.CrearTratamientoCatalogoAsync(db);
+        var realizado = await TestData.CrearTratamientoRealizadoAsync(
+            db, paciente.Id, odontologo.Id, catalogo.Id, precio: 1_000m);
+
+        // 11 pagos propios para garantizar que exista una segunda página.
+        for (var i = 0; i < 11; i++)
+        {
+            db.Pagos.Add(new Pago
+            {
+                TratamientoRealizadoId = realizado.Id,
+                Fecha = new DateOnly(2023, 2, 1).AddDays(i),
+                Monto = 10m,
+                MetodoPago = MetodoPago.Efectivo,
+                UsuarioId = usuario.Id
+            });
+        }
+
+        await db.SaveChangesAsync();
+
+        await using var provider = await CrearProveedorAsync(RolesSonrisaDigital.Administrador);
+        var servicio = provider.GetRequiredService<IPagoService>();
+
+        var primera = await servicio.GetHistorialPagedAsync(page: 1, pageSize: 10);
+        var segunda = await servicio.GetHistorialPagedAsync(page: 2, pageSize: 10);
+
+        Assert.Equal(10, primera.Items.Count);
+        Assert.True(segunda.Items.Count > 0);
+        Assert.Equal(10, primera.PageSize);
+        Assert.Empty(primera.Items.Select(item => item.Id)
+            .Intersect(segunda.Items.Select(item => item.Id)));
+    }
+
     private async Task<TratamientoRealizado> PrepararRealizadoConPagoAsync(
         decimal precio,
         decimal? monto,
@@ -213,6 +253,8 @@ public sealed class TratamientoPagosTests(SqlServerFixture fixture)
         services.AddSingleton<ICatalogoCache, CatalogoCache>();
         services.AddScoped<ITratamientoRepository, TratamientoRepository>();
         services.AddScoped<ITratamientoService, TratamientoService>();
+        services.AddScoped<IPagoRepository, PagoRepository>();
+        services.AddScoped<IPagoService, PagoService>();
 
         return services.BuildServiceProvider();
     }
