@@ -69,19 +69,49 @@
     </div>
 
     <section class="filter-card" aria-label="Filtros de tratamientos">
-        <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <circle cx="11" cy="11" r="7.5" stroke-width="1.8" />
-                <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-            <input type="search"
-                   class="search-input"
-                   aria-label="Buscar"
-                   placeholder="@(pestanaActiva == "catalogo" ? "Buscar tratamiento..." : "Buscar paciente, tratamiento u odontólogo...")"
-                   @bind="busqueda"
-                   @bind:event="oninput"
-                   @bind:after="OnSearchInputAsync" />
-        </div>
+        @if (pestanaActiva == "catalogo")
+        {
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7.5" stroke-width="1.8" />
+                    <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <input type="search"
+                       class="search-input"
+                       aria-label="Buscar tratamiento"
+                       placeholder="Buscar tratamiento..."
+                       @bind="busqueda"
+                       @bind:event="oninput"
+                       @bind:after="OnSearchInputAsync" />
+            </div>
+        }
+        else
+        {
+            <div class="date-filter">
+                <label for="realizado-desde">Desde</label>
+                <input id="realizado-desde"
+                       type="date"
+                       class="date-input"
+                       @bind="fechaDesde"
+                       @bind:after="OnFechaChangedAsync" />
+            </div>
+
+            <div class="date-filter">
+                <label for="realizado-hasta">Hasta</label>
+                <input id="realizado-hasta"
+                       type="date"
+                       class="date-input"
+                       @bind="fechaHasta"
+                       @bind:after="OnFechaChangedAsync" />
+            </div>
+
+            @if (fechaDesde.HasValue || fechaHasta.HasValue)
+            {
+                <button type="button" class="btn-clear-filter" @onclick="LimpiarFechasAsync">
+                    Limpiar fechas
+                </button>
+            }
+        }
 
         <div class="status-select-container">
             <select class="status-select"
@@ -199,6 +229,9 @@
     else
     {
         <section class="table-card" aria-label="Tratamientos realizados">
+            <p class="table-note">
+                Los tratamientos con saldo pendiente aparecen primero, ordenados por fecha.
+            </p>
             <div class="table-scroll">
                 <table class="custom-table realized-table">
                     <thead>
@@ -667,6 +700,8 @@
     private string pestanaActiva = "catalogo";
     private string busqueda = string.Empty;
     private string filtroEstado = "Todos";
+    private DateOnly? fechaDesde;
+    private DateOnly? fechaHasta;
 
     private bool cargando = true;
     private bool guardando;
@@ -807,7 +842,8 @@
         try
         {
             realizados = await TratamientoService.SearchRealizadosAsync(
-                busqueda,
+                fechaDesde,
+                fechaHasta,
                 EstadoRealizadoSeleccionado,
                 realizados.Page,
                 PageSize);
@@ -847,6 +883,24 @@
         await ReiniciarPaginaYCargarAsync();
     }
 
+    private async Task OnFechaChangedAsync()
+    {
+        if (fechaDesde.HasValue && fechaHasta.HasValue && fechaDesde.Value > fechaHasta.Value)
+        {
+            errorMessage = "La fecha inicial no puede ser posterior a la fecha final.";
+            return;
+        }
+
+        await ReiniciarPaginaYCargarAsync();
+    }
+
+    private async Task LimpiarFechasAsync()
+    {
+        fechaDesde = null;
+        fechaHasta = null;
+        await ReiniciarPaginaYCargarAsync();
+    }
+
     private async Task ReiniciarPaginaYCargarAsync()
     {
         successMessage = null;
@@ -874,6 +928,8 @@
         pestanaActiva = pestana;
         busqueda = string.Empty;
         filtroEstado = "Todos";
+        fechaDesde = null;
+        fechaHasta = null;
         errorMessage = null;
         successMessage = null;
 

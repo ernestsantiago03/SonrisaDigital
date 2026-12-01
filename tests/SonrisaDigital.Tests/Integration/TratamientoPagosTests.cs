@@ -101,7 +101,63 @@ public sealed class TratamientoPagosTests(SqlServerFixture fixture)
         Assert.Equal(120m, actualizado.Precio);
     }
 
-    private async Task<TratamientoRealizado> PrepararRealizadoConPagoAsync(decimal precio, decimal? monto)
+    [Fact]
+    public async Task LaBusquedaDeRealizadosFiltraPorRangoDeFechas()
+    {
+        var dentro = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: null, fecha: new DateOnly(2021, 3, 10));
+        var fuera = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: null, fecha: new DateOnly(2021, 4, 10));
+
+        await using var provider = await CrearProveedorAsync(RolesSonrisaDigital.Administrador);
+        var servicio = provider.GetRequiredService<ITratamientoService>();
+
+        var pagina = await servicio.SearchRealizadosAsync(
+            new DateOnly(2021, 3, 1),
+            new DateOnly(2021, 3, 31),
+            estado: null,
+            page: 1,
+            pageSize: 100);
+
+        Assert.Contains(pagina.Items, item => item.Id == dentro.Id);
+        Assert.DoesNotContain(pagina.Items, item => item.Id == fuera.Id);
+    }
+
+    [Fact]
+    public async Task LosRealizadosConSaldoPendienteAparecenPrimeroYOrdenadosPorFecha()
+    {
+        // Fechas lejanas para que ninguna otra prueba interfiera con el rango.
+        var pendiente = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: null, fecha: new DateOnly(2022, 6, 2));
+        var parcial = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: 40m, fecha: new DateOnly(2022, 6, 1));
+        var pagado = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: 100m, fecha: new DateOnly(2022, 6, 10));
+        var cancelado = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: null, fecha: new DateOnly(2022, 6, 20),
+            estado: EstadoTratamiento.Cancelado);
+
+        await using var provider = await CrearProveedorAsync(RolesSonrisaDigital.Administrador);
+        var servicio = provider.GetRequiredService<ITratamientoService>();
+
+        var pagina = await servicio.SearchRealizadosAsync(
+            new DateOnly(2022, 6, 1),
+            new DateOnly(2022, 6, 30),
+            estado: null,
+            page: 1,
+            pageSize: 100);
+
+        var ids = pagina.Items.Select(item => item.Id).ToList();
+        Assert.Equal(
+            new[] { pendiente.Id, parcial.Id, cancelado.Id, pagado.Id },
+            ids);
+    }
+
+    private async Task<TratamientoRealizado> PrepararRealizadoConPagoAsync(
+        decimal precio,
+        decimal? monto,
+        DateOnly? fecha = null,
+        EstadoTratamiento estado = EstadoTratamiento.EnProceso)
     {
         await using var db = fixture.CreateContext();
         var usuario = await TestData.AsegurarUsuarioAsync(db);
@@ -109,7 +165,7 @@ public sealed class TratamientoPagosTests(SqlServerFixture fixture)
         var odontologo = await TestData.CrearOdontologoAsync(db);
         var catalogo = await TestData.CrearTratamientoCatalogoAsync(db);
         var realizado = await TestData.CrearTratamientoRealizadoAsync(
-            db, paciente.Id, odontologo.Id, catalogo.Id, precio);
+            db, paciente.Id, odontologo.Id, catalogo.Id, precio, estado, fecha);
 
         if (monto is decimal montoPagado)
         {

@@ -34,7 +34,8 @@ public interface ITratamientoRepository
     // Tratamientos realizados
     // ---------------------------------------------------------------------
     Task<PagedResult<TratamientoRealizado>> SearchRealizadosAsync(
-        string? searchTerm,
+        DateOnly? desde,
+        DateOnly? hasta,
         EstadoTratamiento? estado,
         int page,
         int pageSize,

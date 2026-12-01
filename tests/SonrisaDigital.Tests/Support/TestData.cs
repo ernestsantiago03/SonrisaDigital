@@ -100,7 +100,8 @@ internal static class TestData
         int odontologoId,
         int tratamientoId,
         decimal precio,
-        EstadoTratamiento estado = EstadoTratamiento.EnProceso)
+        EstadoTratamiento estado = EstadoTratamiento.EnProceso,
+        DateOnly? fecha = null)
     {
         var realizado = new TratamientoRealizado
         {
@@ -108,7 +109,7 @@ internal static class TestData
             OdontologoId = odontologoId,
             TratamientoId = tratamientoId,
             Precio = precio,
-            Fecha = RelojNegocio.HoyDateOnly(),
+            Fecha = fecha ?? RelojNegocio.HoyDateOnly(),
             Estado = estado
         };
 

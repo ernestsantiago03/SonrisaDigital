@@ -219,7 +219,8 @@ public sealed class TratamientoService(
     // =====================================================================
 
     public async Task<PagedResult<TratamientoRealizadoListItemDto>> SearchRealizadosAsync(
-        string? searchTerm,
+        DateOnly? desde,
+        DateOnly? hasta,
         EstadoTratamiento? estado,
         int page = 1,
         int pageSize = 10,
@@ -228,7 +229,7 @@ public sealed class TratamientoService(
         await authorizationService.AsegurarPermisoAsync(currentUserService, "Tratamientos.Ver", "No tienes permiso para consultar tratamientos.");
 
         var (pagina, tamano) = NormalizarPagina(page, pageSize);
-        var result = await repository.SearchRealizadosAsync(searchTerm, estado, pagina, tamano, cancellationToken);
+        var result = await repository.SearchRealizadosAsync(desde, hasta, estado, pagina, tamano, cancellationToken);
 
         return new PagedResult<TratamientoRealizadoListItemDto>(
             result.Items.Select(ToListItem).ToList(),

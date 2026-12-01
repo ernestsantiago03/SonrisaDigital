@@ -22,7 +22,8 @@ public interface ITratamientoService
 
     // Realizados
     Task<PagedResult<TratamientoRealizadoListItemDto>> SearchRealizadosAsync(
-        string? searchTerm,
+        DateOnly? desde,
+        DateOnly? hasta,
         EstadoTratamiento? estado,
         int page = 1,
         int pageSize = 10,
