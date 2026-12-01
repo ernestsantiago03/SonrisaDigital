@@ -343,12 +343,9 @@
     }
 
     // Al entrar en un módulo se despliega su grupo para que el enlace activo quede visible.
-    // Los demás grupos se cierran: solo queda abierto el del módulo actual.
     private void AbrirGrupoActivo()
     {
         var ruta = RutaActual();
-
-        gruposAbiertos.Clear();
 
         foreach (var grupo in GruposVisibles)
         {
