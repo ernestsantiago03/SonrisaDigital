@@ -69,4 +69,13 @@ public interface ITratamientoService
     Task<IReadOnlyList<OdontologoOptionDto>> GetOdontologosAsync(CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<PiezaDentalOptionDto>> GetPiezasAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Las piezas dentales con el estado que tienen en el odontograma del paciente.
+    /// Se usa en el formulario de tratamientos realizados para elegir la pieza con su
+    /// situación clínica actual. Requiere el permiso Tratamientos.Ver.
+    /// </summary>
+    Task<IReadOnlyList<PiezaPacienteOptionDto>> GetPiezasPacienteAsync(
+        int pacienteId,
+        CancellationToken cancellationToken = default);
 }

@@ -33,6 +33,7 @@ namespace SonrisaDigital.Services.Tratamientos;
 /// </summary>
 public sealed class TratamientoService(
     ITratamientoRepository repository,
+    IOdontogramaRepository odontogramaRepository,
     IAuditoriaService auditoriaService,
     ApplicationDbContext dbContext,
     ITenantProvider tenant,
@@ -343,10 +344,9 @@ public sealed class TratamientoService(
             throw new InvalidOperationException("El tratamiento seleccionado está inactivo.");
         }
 
-        if (model.PiezaDentalId.HasValue)
-        {
-            await EnsurePiezaExisteAsync(model.PiezaDentalId.Value, cancellationToken);
-        }
+        var pieza = model.PiezaDentalId.HasValue
+            ? await EnsurePiezaAsync(model.PiezaDentalId.Value, cancellationToken)
+            : null;
 
         await EnsureConsultaValidaAsync(model.ConsultaId, model.PacienteId, cancellationToken);
 
@@ -375,6 +375,27 @@ public sealed class TratamientoService(
 
                 await repository.AddRealizadoAsync(nuevo, cancellationToken);
                 await repository.SaveChangesAsync(cancellationToken);
+
+                // La pieza del tratamiento es la misma que se trabaja en el odontograma:
+                // al registrar el realizado, la pieza queda marcada y su historial guarda
+                // quién la firmó y por qué tratamiento.
+                if (pieza is not null)
+                {
+                    var registroId = await MarcarPiezaComoRealizadaAsync(
+                        model.PacienteId,
+                        pieza.Id,
+                        model.OdontologoId,
+                        tratamiento.Nombre,
+                        cancellationToken);
+
+                    await auditoriaService.RegistrarAsync(
+                        "Modificó",
+                        "Odontograma",
+                        nameof(RegistroOdontograma),
+                        registroId,
+                        $"Marcó la pieza dental {pieza.NumeroFDI} de {NombreCompleto(paciente)} como Tratamiento realizado por '{tratamiento.Nombre}'.",
+                        cancellationToken);
+                }
 
                 await auditoriaService.RegistrarAsync(
                     "Registró",
@@ -490,6 +511,8 @@ public sealed class TratamientoService(
         var cambiaPaciente = realizado.PacienteId != model.PacienteId;
         var cambiaOdontologo = realizado.OdontologoId != model.OdontologoId;
         var cambiaTratamiento = realizado.TratamientoId != model.TratamientoId;
+        var pacienteAnteriorId = realizado.PacienteId;
+        var piezaAnteriorId = realizado.PiezaDentalId;
 
         if (cambiaPaciente && paciente.Estado != EstadoRegistro.Activo)
         {
@@ -506,10 +529,14 @@ public sealed class TratamientoService(
             throw new InvalidOperationException("El tratamiento seleccionado está inactivo.");
         }
 
-        if (model.PiezaDentalId.HasValue)
-        {
-            await EnsurePiezaExisteAsync(model.PiezaDentalId.Value, cancellationToken);
-        }
+        var pieza = model.PiezaDentalId.HasValue
+            ? await EnsurePiezaAsync(model.PiezaDentalId.Value, cancellationToken)
+            : null;
+
+        // Solo se vuelve a marcar el odontograma cuando la pieza o el paciente cambian:
+        // editar el precio o las observaciones no debe ensuciar el historial clínico.
+        var marcarPieza = pieza is not null
+            && (model.PacienteId != pacienteAnteriorId || model.PiezaDentalId != piezaAnteriorId);
 
         await EnsureConsultaValidaAsync(model.ConsultaId, model.PacienteId, cancellationToken);
 
@@ -538,6 +565,24 @@ public sealed class TratamientoService(
             await EjecutarEnTransaccionAsync(async () =>
             {
                 await repository.SaveChangesAsync(cancellationToken);
+
+                if (marcarPieza && pieza is not null)
+                {
+                    var registroId = await MarcarPiezaComoRealizadaAsync(
+                        model.PacienteId,
+                        pieza.Id,
+                        model.OdontologoId,
+                        tratamiento.Nombre,
+                        cancellationToken);
+
+                    await auditoriaService.RegistrarAsync(
+                        "Modificó",
+                        "Odontograma",
+                        nameof(RegistroOdontograma),
+                        registroId,
+                        $"Marcó la pieza dental {pieza.NumeroFDI} de {NombreCompleto(paciente)} como Tratamiento realizado por '{tratamiento.Nombre}'.",
+                        cancellationToken);
+                }
 
                 await auditoriaService.RegistrarAsync(
                     "Modificó",
@@ -746,6 +791,46 @@ public sealed class TratamientoService(
             .ToList();
     }
 
+    public async Task<IReadOnlyList<PiezaPacienteOptionDto>> GetPiezasPacienteAsync(
+        int pacienteId,
+        CancellationToken cancellationToken = default)
+    {
+        await authorizationService.AsegurarPermisoAsync(currentUserService, "Tratamientos.Ver", "No tienes permiso para consultar tratamientos.");
+
+        if (pacienteId <= 0)
+        {
+            return [];
+        }
+
+        _ = await repository.GetPacienteAsync(pacienteId, cancellationToken)
+            ?? throw new InvalidOperationException("El paciente seleccionado no existe.");
+
+        var piezas = await catalogoCache.ObtenerPiezasAsync(
+            ct => repository.GetPiezasAsync(ct),
+            cancellationToken);
+
+        var registros = (await odontogramaRepository.GetRecordsAsync(pacienteId, cancellationToken))
+            .ToDictionary(registro => registro.PiezaDentalId);
+
+        return piezas
+            .Select(pieza => registros.TryGetValue(pieza.Id, out var registro)
+                ? new PiezaPacienteOptionDto(
+                    pieza.Id,
+                    pieza.NumeroFDI,
+                    pieza.Nombre,
+                    registro.Estado,
+                    true,
+                    $"{registro.Odontologo.Nombres} {registro.Odontologo.Apellidos}".Trim())
+                : new PiezaPacienteOptionDto(
+                    pieza.Id,
+                    pieza.NumeroFDI,
+                    pieza.Nombre,
+                    EstadoOdontograma.Sano,
+                    false,
+                    null))
+            .ToList();
+    }
+
     // =====================================================================
     // Validaciones y ayudantes
     // =====================================================================
@@ -851,13 +936,63 @@ public sealed class TratamientoService(
             .ToList();
     }
 
-    private async Task EnsurePiezaExisteAsync(int piezaId, CancellationToken cancellationToken)
+    private async Task<PiezaDental> EnsurePiezaAsync(int piezaId, CancellationToken cancellationToken)
     {
         var pieza = await repository.GetPiezaAsync(piezaId, cancellationToken);
         if (pieza is null)
         {
             throw new InvalidOperationException("La pieza dental seleccionada no existe.");
         }
+
+        return pieza;
+    }
+
+    /// <summary>
+    /// Marca una pieza del odontograma como "Tratamiento realizado" y deja la entrada en su
+    /// historial. Se ejecuta dentro de la transacción del tratamiento para que ambos cambios
+    /// se guarden o se deshagan juntos. Devuelve el id del registro de la pieza.
+    /// </summary>
+    private async Task<int> MarcarPiezaComoRealizadaAsync(
+        int pacienteId,
+        int piezaDentalId,
+        int odontologoId,
+        string tratamientoNombre,
+        CancellationToken cancellationToken)
+    {
+        var registro = await odontogramaRepository.GetRecordAsync(pacienteId, piezaDentalId, cancellationToken);
+        var estadoAnterior = registro?.Estado;
+
+        if (registro is null)
+        {
+            registro = new RegistroOdontograma
+            {
+                PacienteId = pacienteId,
+                PiezaDentalId = piezaDentalId,
+                OdontologoId = odontologoId
+            };
+            await odontogramaRepository.AddAsync(registro, cancellationToken);
+        }
+
+        registro.Estado = EstadoOdontograma.TratamientoRealizado;
+        registro.OdontologoId = odontologoId;
+        registro.FechaModificacion = DateTime.UtcNow;
+
+        await odontogramaRepository.AddHistorialAsync(new HistorialOdontograma
+        {
+            PacienteId = pacienteId,
+            PiezaDentalId = piezaDentalId,
+            EstadoAnterior = estadoAnterior,
+            EstadoNuevo = EstadoOdontograma.TratamientoRealizado,
+            Observaciones = $"Tratamiento realizado: {tratamientoNombre}.",
+            OdontologoId = odontologoId,
+            FechaHora = registro.FechaModificacion
+        }, cancellationToken);
+
+        // Se guarda aquí para que la fila nueva ya tenga Id antes de auditar y para que
+        // el registro y su historial entren en la misma transacción del tratamiento.
+        await repository.SaveChangesAsync(cancellationToken);
+
+        return registro.Id;
     }
 
     private async Task EjecutarEnTransaccionAsync(Func<Task> operacion, CancellationToken cancellationToken)

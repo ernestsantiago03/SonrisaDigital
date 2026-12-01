@@ -252,6 +252,7 @@ public sealed class TratamientoPagosTests(SqlServerFixture fixture)
         services.AddSingleton<IAuditoriaService>(new FakeAuditoriaService());
         services.AddSingleton<ICatalogoCache, CatalogoCache>();
         services.AddScoped<ITratamientoRepository, TratamientoRepository>();
+        services.AddScoped<IOdontogramaRepository, OdontogramaRepository>();
         services.AddScoped<ITratamientoService, TratamientoService>();
         services.AddScoped<IPagoRepository, PagoRepository>();
         services.AddScoped<IPagoService, PagoService>();

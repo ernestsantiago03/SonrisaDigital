@@ -175,6 +175,13 @@ public sealed class OdontogramaRepository(ApplicationDbContext dbContext) : IOdo
         await dbContext.RegistrosOdontograma.AddAsync(record, cancellationToken);
 
     /// <summary>
+    /// Agrega una entrada al historial de una pieza. Queda en cola para que la guarde la
+    /// transacción del módulo que la solicitó.
+    /// </summary>
+    public async Task AddHistorialAsync(HistorialOdontograma historial, CancellationToken cancellationToken = default) =>
+        await dbContext.HistorialesOdontograma.AddAsync(historial, cancellationToken);
+
+    /// <summary>
     /// Guarda el cambio de la pieza y su registro de auditoría como UNA SOLA operación.
     ///
     /// ¿Por qué una transacción? Porque son dos escrituras (el registro odontograma + la

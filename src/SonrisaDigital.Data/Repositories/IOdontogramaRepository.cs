@@ -36,6 +36,12 @@ public interface IOdontogramaRepository
     Task AddAsync(RegistroOdontograma record, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Agrega una entrada al historial de una pieza. Se usa cuando otro módulo (por ejemplo,
+    /// Tratamientos) cambia el estado de la pieza dentro de su propia transacción.
+    /// </summary>
+    Task AddHistorialAsync(HistorialOdontograma historial, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Guarda el registro del odontograma, su entrada de historial y su auditoría en una sola
     /// transacción. Recibe también el registro para completar el EntidadId real después del
     /// primer SaveChanges, cuando una fila nueva ya tiene Id (ODO-03).
