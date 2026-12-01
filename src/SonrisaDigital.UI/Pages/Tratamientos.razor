@@ -69,19 +69,49 @@
     </div>
 
     <section class="filter-card" aria-label="Filtros de tratamientos">
-        <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <circle cx="11" cy="11" r="7.5" stroke-width="1.8" />
-                <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-            <input type="search"
-                   class="search-input"
-                   aria-label="Buscar"
-                   placeholder="@(pestanaActiva == "catalogo" ? "Buscar tratamiento..." : "Buscar paciente, tratamiento u odontólogo...")"
-                   @bind="busqueda"
-                   @bind:event="oninput"
-                   @bind:after="OnSearchInputAsync" />
-        </div>
+        @if (pestanaActiva == "catalogo")
+        {
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7.5" stroke-width="1.8" />
+                    <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <input type="search"
+                       class="search-input"
+                       aria-label="Buscar tratamiento"
+                       placeholder="Buscar tratamiento..."
+                       @bind="busqueda"
+                       @bind:event="oninput"
+                       @bind:after="OnSearchInputAsync" />
+            </div>
+        }
+        else
+        {
+            <div class="date-filter">
+                <label for="realizado-desde">Desde</label>
+                <input id="realizado-desde"
+                       type="date"
+                       class="date-input"
+                       @bind="fechaDesde"
+                       @bind:after="OnFechaChangedAsync" />
+            </div>
+
+            <div class="date-filter">
+                <label for="realizado-hasta">Hasta</label>
+                <input id="realizado-hasta"
+                       type="date"
+                       class="date-input"
+                       @bind="fechaHasta"
+                       @bind:after="OnFechaChangedAsync" />
+            </div>
+
+            @if (fechaDesde.HasValue || fechaHasta.HasValue)
+            {
+                <button type="button" class="btn-clear-filter" @onclick="LimpiarFechasAsync">
+                    Limpiar fechas
+                </button>
+            }
+        }
 
         <div class="status-select-container">
             <select class="status-select"
@@ -199,6 +229,9 @@
     else
     {
         <section class="table-card" aria-label="Tratamientos realizados">
+            <p class="table-note">
+                Los tratamientos con saldo pendiente aparecen primero, ordenados por fecha.
+            </p>
             <div class="table-scroll">
                 <table class="custom-table realized-table">
                     <thead>
@@ -453,13 +486,31 @@
 
                         <div class="form-group">
                             <label class="form-label" for="realizado-pieza">Pieza dental</label>
-                            <select id="realizado-pieza" class="form-control" @bind="piezaSeleccionada">
+                            <select id="realizado-pieza"
+                                    class="form-control"
+                                    @bind="piezaSeleccionada"
+                                    disabled="@(realizadoForm.PacienteId <= 0 || cargandoPiezasPaciente)">
                                 <option value="">Sin pieza específica</option>
-                                @foreach (var pieza in piezas)
+                                @foreach (var pieza in piezasPaciente)
                                 {
-                                    <option value="@pieza.Id">@pieza.NumeroFDI — @pieza.Nombre</option>
+                                    <option value="@pieza.Id">@pieza.NumeroFDI — @pieza.Nombre · @NombreEstadoOdontograma(pieza.Estado)</option>
                                 }
                             </select>
+                            @if (realizadoForm.PacienteId <= 0)
+                            {
+                                <span class="form-hint">Seleccione un paciente para ver el estado de sus piezas.</span>
+                            }
+                            else if (cargandoPiezasPaciente)
+                            {
+                                <span class="form-hint">Cargando el odontograma del paciente...</span>
+                            }
+                            else
+                            {
+                                <span class="form-hint">
+                                    Al guardar, la pieza quedará como <strong>Tratamiento realizado</strong> en el odontograma.
+                                    <a href="/odontograma?paciente=@realizadoForm.PacienteId" target="_blank" rel="noopener">Abrir odontograma</a>
+                                </span>
+                            }
                         </div>
                     </div>
 
@@ -667,6 +718,8 @@
     private string pestanaActiva = "catalogo";
     private string busqueda = string.Empty;
     private string filtroEstado = "Todos";
+    private DateOnly? fechaDesde;
+    private DateOnly? fechaHasta;
 
     private bool cargando = true;
     private bool guardando;
@@ -717,7 +770,8 @@
         return sb.ToString().Normalize(System.Text.NormalizationForm.FormC).ToLowerInvariant();
     }
     private List<OdontologoOptionDto> odontologos = [];
-    private List<PiezaDentalOptionDto> piezas = [];
+    private List<PiezaPacienteOptionDto> piezasPaciente = [];
+    private bool cargandoPiezasPaciente;
     private List<TratamientoOptionDto> tratamientosDisponibles = [];
 
     private bool mostrarModalCatalogo;
@@ -807,7 +861,8 @@
         try
         {
             realizados = await TratamientoService.SearchRealizadosAsync(
-                busqueda,
+                fechaDesde,
+                fechaHasta,
                 EstadoRealizadoSeleccionado,
                 realizados.Page,
                 PageSize);
@@ -847,6 +902,24 @@
         await ReiniciarPaginaYCargarAsync();
     }
 
+    private async Task OnFechaChangedAsync()
+    {
+        if (fechaDesde.HasValue && fechaHasta.HasValue && fechaDesde.Value > fechaHasta.Value)
+        {
+            errorMessage = "La fecha inicial no puede ser posterior a la fecha final.";
+            return;
+        }
+
+        await ReiniciarPaginaYCargarAsync();
+    }
+
+    private async Task LimpiarFechasAsync()
+    {
+        fechaDesde = null;
+        fechaHasta = null;
+        await ReiniciarPaginaYCargarAsync();
+    }
+
     private async Task ReiniciarPaginaYCargarAsync()
     {
         successMessage = null;
@@ -874,6 +947,8 @@
         pestanaActiva = pestana;
         busqueda = string.Empty;
         filtroEstado = "Todos";
+        fechaDesde = null;
+        fechaHasta = null;
         errorMessage = null;
         successMessage = null;
 
@@ -996,6 +1071,7 @@
             Fecha = RelojNegocio.HoyDateOnly()
         };
         consultasPaciente = [];
+        piezasPaciente = [];
         piezaSeleccionada = string.Empty;
         busquedaPacienteModal = string.Empty;
         errorModal = null;
@@ -1019,6 +1095,7 @@
 
         realizadoForm = form;
         consultasPaciente = (await TratamientoService.GetConsultasPacienteAsync(form.PacienteId)).ToList();
+        await CargarPiezasPacienteAsync();
         piezaSeleccionada = form.PiezaDentalId?.ToString() ?? string.Empty;
         busquedaPacienteModal = string.Empty;
         errorModal = null;
@@ -1140,7 +1217,47 @@
         consultasPaciente = realizadoForm.PacienteId > 0
             ? (await TratamientoService.GetConsultasPacienteAsync(realizadoForm.PacienteId)).ToList()
             : [];
+
+        // La pieza también pertenece al paciente: se recarga su odontograma y se limpia la elección.
+        await CargarPiezasPacienteAsync();
     }
+
+    private async Task CargarPiezasPacienteAsync()
+    {
+        piezaSeleccionada = string.Empty;
+        piezasPaciente = [];
+
+        if (realizadoForm.PacienteId <= 0)
+        {
+            return;
+        }
+
+        cargandoPiezasPaciente = true;
+        try
+        {
+            piezasPaciente = (await TratamientoService.GetPiezasPacienteAsync(realizadoForm.PacienteId)).ToList();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "No se pudo cargar el odontograma del paciente {PacienteId}.", realizadoForm.PacienteId);
+            errorModal = "No fue posible cargar el odontograma del paciente.";
+        }
+        finally
+        {
+            cargandoPiezasPaciente = false;
+        }
+    }
+
+    private static string NombreEstadoOdontograma(EstadoOdontograma estado) => estado switch
+    {
+        EstadoOdontograma.Sano => "Sano",
+        EstadoOdontograma.Caries => "Caries",
+        EstadoOdontograma.Restauracion => "Restauración",
+        EstadoOdontograma.Ausente => "Ausente",
+        EstadoOdontograma.Fracturado => "Fracturado",
+        EstadoOdontograma.TratamientoRealizado => "Tratamiento realizado",
+        _ => estado.ToString()
+    };
 
     private void OnTratamientoSeleccionado()
     {
@@ -1219,7 +1336,6 @@
             tratamientosDisponibles = (await TratamientoService.GetTratamientosAsync(soloActivos: false)).ToList();
             pacientes = (await TratamientoService.GetPacientesAsync()).ToList();
             odontologos = (await TratamientoService.GetOdontologosAsync()).ToList();
-            piezas = (await TratamientoService.GetPiezasAsync()).ToList();
             opcionesCargadas = true;
             return true;
         }

@@ -10,6 +10,7 @@ using SonrisaDigital.Services.Auditoria;
 using SonrisaDigital.Services.Autenticacion;
 using SonrisaDigital.Services.Autorizacion;
 using SonrisaDigital.Services.Catalogos;
+using SonrisaDigital.Services.Pagos;
 using SonrisaDigital.Services.Tratamientos;
 using SonrisaDigital.Services.Tratamientos.DTOs;
 using SonrisaDigital.Tests.Support;
@@ -101,7 +102,60 @@ public sealed class TratamientoPagosTests(SqlServerFixture fixture)
         Assert.Equal(120m, actualizado.Precio);
     }
 
-    private async Task<TratamientoRealizado> PrepararRealizadoConPagoAsync(decimal precio, decimal? monto)
+    [Fact]
+    public async Task LaBusquedaDeRealizadosFiltraPorRangoDeFechas()
+    {
+        var dentro = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: null, fecha: new DateOnly(2021, 3, 10));
+        var fuera = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: null, fecha: new DateOnly(2021, 4, 10));
+
+        await using var provider = await CrearProveedorAsync(RolesSonrisaDigital.Administrador);
+        var servicio = provider.GetRequiredService<ITratamientoService>();
+
+        var pagina = await servicio.SearchRealizadosAsync(
+            new DateOnly(2021, 3, 1),
+            new DateOnly(2021, 3, 31),
+            estado: null,
+            page: 1,
+            pageSize: 100);
+
+        Assert.Contains(pagina.Items, item => item.Id == dentro.Id);
+        Assert.DoesNotContain(pagina.Items, item => item.Id == fuera.Id);
+    }
+
+    [Fact]
+    public async Task LosRealizadosConSaldoPendienteAparecenPrimeroYOrdenadosPorFecha()
+    {
+        // Fechas lejanas para que ninguna otra prueba interfiera con el rango.
+        var pendiente = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: null, fecha: new DateOnly(2022, 6, 2));
+        var parcial = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: 40m, fecha: new DateOnly(2022, 6, 1));
+        var pagado = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: 100m, fecha: new DateOnly(2022, 6, 10));
+        var cancelado = await PrepararRealizadoConPagoAsync(
+            precio: 100m, monto: null, fecha: new DateOnly(2022, 6, 20),
+            estado: EstadoTratamiento.Cancelado);
+
+        await using var provider = await CrearProveedorAsync(RolesSonrisaDigital.Administrador);
+        var servicio = provider.GetRequiredService<ITratamientoService>();
+
+        var pagina = await servicio.SearchRealizadosAsync(
+            new DateOnly(2022, 6, 1),
+            new DateOnly(2022, 6, 30),
+            estado: null,
+            page: 1,
+            pageSize: 100);
+
+        var ids = pagina.Items.Select(item => item.Id).ToList();
+        Assert.Equal(
+            new[] { pendiente.Id, parcial.Id, cancelado.Id, pagado.Id },
+            ids);
+    }
+
+    [Fact]
+    public async Task ElHistorialDePagosSePaginaDeDiezEnDiez()
     {
         await using var db = fixture.CreateContext();
         var usuario = await TestData.AsegurarUsuarioAsync(db);
@@ -109,7 +163,49 @@ public sealed class TratamientoPagosTests(SqlServerFixture fixture)
         var odontologo = await TestData.CrearOdontologoAsync(db);
         var catalogo = await TestData.CrearTratamientoCatalogoAsync(db);
         var realizado = await TestData.CrearTratamientoRealizadoAsync(
-            db, paciente.Id, odontologo.Id, catalogo.Id, precio);
+            db, paciente.Id, odontologo.Id, catalogo.Id, precio: 1_000m);
+
+        // 11 pagos propios para garantizar que exista una segunda página.
+        for (var i = 0; i < 11; i++)
+        {
+            db.Pagos.Add(new Pago
+            {
+                TratamientoRealizadoId = realizado.Id,
+                Fecha = new DateOnly(2023, 2, 1).AddDays(i),
+                Monto = 10m,
+                MetodoPago = MetodoPago.Efectivo,
+                UsuarioId = usuario.Id
+            });
+        }
+
+        await db.SaveChangesAsync();
+
+        await using var provider = await CrearProveedorAsync(RolesSonrisaDigital.Administrador);
+        var servicio = provider.GetRequiredService<IPagoService>();
+
+        var primera = await servicio.GetHistorialPagedAsync(page: 1, pageSize: 10);
+        var segunda = await servicio.GetHistorialPagedAsync(page: 2, pageSize: 10);
+
+        Assert.Equal(10, primera.Items.Count);
+        Assert.True(segunda.Items.Count > 0);
+        Assert.Equal(10, primera.PageSize);
+        Assert.Empty(primera.Items.Select(item => item.Id)
+            .Intersect(segunda.Items.Select(item => item.Id)));
+    }
+
+    private async Task<TratamientoRealizado> PrepararRealizadoConPagoAsync(
+        decimal precio,
+        decimal? monto,
+        DateOnly? fecha = null,
+        EstadoTratamiento estado = EstadoTratamiento.EnProceso)
+    {
+        await using var db = fixture.CreateContext();
+        var usuario = await TestData.AsegurarUsuarioAsync(db);
+        var paciente = await TestData.CrearPacienteAsync(db);
+        var odontologo = await TestData.CrearOdontologoAsync(db);
+        var catalogo = await TestData.CrearTratamientoCatalogoAsync(db);
+        var realizado = await TestData.CrearTratamientoRealizadoAsync(
+            db, paciente.Id, odontologo.Id, catalogo.Id, precio, estado, fecha);
 
         if (monto is decimal montoPagado)
         {
@@ -156,7 +252,10 @@ public sealed class TratamientoPagosTests(SqlServerFixture fixture)
         services.AddSingleton<IAuditoriaService>(new FakeAuditoriaService());
         services.AddSingleton<ICatalogoCache, CatalogoCache>();
         services.AddScoped<ITratamientoRepository, TratamientoRepository>();
+        services.AddScoped<IOdontogramaRepository, OdontogramaRepository>();
         services.AddScoped<ITratamientoService, TratamientoService>();
+        services.AddScoped<IPagoRepository, PagoRepository>();
+        services.AddScoped<IPagoService, PagoService>();
 
         return services.BuildServiceProvider();
     }

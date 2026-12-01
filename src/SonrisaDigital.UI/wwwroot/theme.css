@@ -1,27 +1,50 @@
 /* ============================================================================
    TEMA GLOBAL · SONRISA DIGITAL
    ----------------------------------------------------------------------------
-   Toma el lenguaje visual del módulo de Odontograma y lo aplica a todo el
-   contenido interno de la aplicación:
+   Identidad tipográfica y de color única para todo el sistema:
+     · Una sola familia (Plus Jakarta Sans, incluida en el proyecto).
+     · Una sola tinta para el texto de lectura y un gris secundario.
+     · Escala de encabezados coherente y con jerarquía comercial.
      · Tarjetas blancas con esquinas redondeadas y sombras suaves.
-     · Encabezados grandes con subtítulo en gris.
      · Etiquetas pequeñas en mayúsculas (eyebrows).
      · Botones y campos de formulario con radio de 12px.
      · Acentos turquesa/cielo y el mismo degradado del botón principal.
 
    Este archivo se carga DESPUÉS de SonrisaDigital.UI.styles.css (los estilos
    aislados de cada página), por eso puede unificar reglas sin tocar cada
-   módulo. Solo afecta a .app-content: el Login conserva su diseño propio.
+   módulo. Las reglas de esta sección inicial aplican a toda la aplicación,
+   incluidas las pantallas de acceso.
    ============================================================================ */
 
-.app-content {
+/* La fuente viaja con la aplicación: no depende de internet ni del equipo. */
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+    --font-app: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
     --surface: #ffffff;
     --surface-soft: #f7fafc;
     --line: #e8edf4;
     --line-soft: #eef2f7;
     --text: #0f172a;
-    --text-muted: #64748b;
-    --text-soft: #94a3b8;
+    --text-muted: #475569;
+    --text-soft: #64748b;
     --accent: #0ea5e9;
     --accent-strong: #0284c7;
     --teal: #14b8a6;
@@ -33,9 +56,66 @@
     --shadow-button: 0 8px 18px rgba(2, 132, 199, 0.28);
 }
 
-/* Texto base compacto para lo que no fija tamaño propio. */
+/* Una sola familia tipográfica en todo el programa. El !important es
+   deliberado: neutraliza las fuentes monoespaciadas y las variantes que
+   quedaron fijadas en estilos aislados de páginas anteriores. */
+body,
+body * {
+    font-family: var(--font-app) !important;
+}
+
+html,
 body {
-    font-size: 13px;
+    color: var(--text);
+}
+
+/* Texto base legible para lo que no fija tamaño propio. */
+body {
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Las cifras alineadas dan un acabado de sistema comercial en tablas. */
+.app-content table {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Una sola tinta de lectura y un solo gris secundario. Las reglas concretas
+   de cada componente (héroes oscuros, avisos, estados) conservan su color. */
+.app-content,
+.auth-page,
+.denied-page,
+.error-page {
+    color: var(--text);
+}
+
+.app-content p,
+.app-content li,
+.app-content dd,
+.app-content label,
+.app-content small,
+.auth-page p,
+.auth-page label,
+.auth-page small {
+    color: var(--text-muted);
+}
+
+.app-content h1,
+.app-content h2,
+.app-content h3,
+.app-content h4,
+.app-content h5,
+.app-content h6,
+.auth-page h1,
+.auth-page h2,
+.auth-page h3,
+.auth-page h4,
+.auth-page h5,
+.auth-page h6 {
+    color: var(--text);
 }
 
 /* El contenedor principal respira igual que el odontograma. */
@@ -95,10 +175,10 @@ body {
 .app-content .title-line h1 {
     margin: 0;
     color: var(--text);
-    font-size: 1.4rem;
+    font-size: 1.9rem;
     font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.05;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
 }
 
 .app-content .page-header p,
@@ -109,10 +189,10 @@ body {
 .app-content .roles-header p,
 .app-content .clinicas-page .page-header p,
 .app-content .form-header p {
-    margin: 0.3rem 0 0;
+    margin: 0.35rem 0 0;
     color: var(--text-muted);
-    font-size: 0.8rem;
-    line-height: 1.45;
+    font-size: 0.9rem;
+    line-height: 1.5;
 }
 
 .app-content .page-eyebrow {
@@ -258,9 +338,10 @@ body {
 .app-content .dashboard-panel .panel-heading h2 {
     margin: 0;
     color: var(--text);
-    font-size: 0.9rem;
+    font-size: 1.15rem;
     font-weight: 800;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
 }
 
 .app-content .section-meta,
@@ -270,6 +351,47 @@ body {
 .app-content .permissions-heading p {
     color: var(--text-muted);
     font-size: 0.76rem;
+}
+
+/* Encabezados de componentes que no pasan por .section-heading. */
+.app-content .panel-heading h2,
+.app-content .access-table-heading h2,
+.app-content .historial-modal-head h2 {
+    color: var(--text);
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+}
+
+.app-content .group-heading h3 {
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.app-content .about-hero h2 {
+    color: var(--text);
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+}
+
+.app-content .about-section-heading h2 {
+    color: var(--text);
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+}
+
+.app-content .denied-page h1,
+.app-content .error-page h1,
+.app-content .error-page h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
 }
 
 .app-content .section-body,
@@ -487,6 +609,21 @@ body {
     text-decoration: underline;
 }
 
+/* Los nombres de pacientes son datos, no acciones: usan la misma tinta que
+   en Pacientes. El azul se reserva para los enlaces de acción (Ver, Editar). */
+.app-content .patient-name,
+.app-content .resultados-nombre {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.app-content .patient-name:hover,
+.app-content .resultados-nombre:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+}
+
 /* ----------------------------------------------------------------------------
    4. Formularios y campos
    ---------------------------------------------------------------------------- */
@@ -635,7 +772,7 @@ body {
 .app-content .tabla-pagos td {
     padding: 0.82rem 1rem;
     border-top: 1px solid #f1f5f9;
-    color: var(--text-muted);
+    color: var(--text);
 }
 
 .app-content .data-table tbody tr:hover,
@@ -823,8 +960,9 @@ body {
 .app-content .modal-title,
 .app-content .modal-header h2 {
     color: var(--text);
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     font-weight: 800;
+    letter-spacing: -0.015em;
 }
 
 .app-content .modal-body {
@@ -1005,9 +1143,18 @@ body {
 .auth-page .auth-form-section h1,
 .auth-page .login-form-wrap h1 {
     color: var(--text);
-    font-size: 1.4rem;
+    font-size: 1.8rem;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.auth-page .banner-content h2 {
+    color: #ffffff;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
 }
 
 .auth-page .login-submit {
@@ -1122,9 +1269,9 @@ body {
 .app-content .help-card h2 {
     margin: 0;
     color: var(--text);
-    font-size: 1rem;
+    font-size: 1.1rem;
     font-weight: 800;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
 }
 
 .app-content .help-card p {
@@ -1205,112 +1352,521 @@ body {
     color: #7dd3fc;
 }
 
-/* Secciones internas del Centro de Ayuda */
-.app-content .help-section {
-    margin-bottom: 1.35rem;
-    padding: 1.35rem 1.4rem;
+/* Páginas internas del Centro de Ayuda: mismo lenguaje visual que el índice */
+.app-content .help-hero {
+    position: relative;
+    margin-bottom: 1.25rem;
+    padding: 1.6rem 1.8rem;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 60%, #0369a1 100%);
+    box-shadow: var(--shadow-card);
+    color: #f8fafc;
+}
+
+.app-content .help-hero::after {
+    position: absolute;
+    top: -70px;
+    right: -50px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.18);
+    content: "";
+    pointer-events: none;
+}
+
+.app-content .help-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.app-content .help-hero-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin-bottom: .9rem;
+    color: #bae6fd;
+    font-size: .76rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.app-content .help-hero-back:hover {
+    color: #ffffff;
+}
+
+.app-content .help-hero h1 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+}
+
+.app-content .help-hero p {
+    max-width: 62ch;
+    margin: .5rem 0 0;
+    color: #cbd5e1;
+    font-size: .95rem;
+    line-height: 1.6;
+}
+
+.app-content .help-hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-top: 1rem;
+}
+
+.app-content .help-hero-chip {
+    display: inline-flex;
+    padding: .28rem .65rem;
+    border: 1px solid rgba(186, 230, 253, 0.25);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e0f2fe;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.app-content .help-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
+}
+
+.app-content .help-toc a {
+    display: inline-flex;
+    align-items: center;
+    padding: .42rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: .76rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color .15s ease, color .15s ease;
+}
+
+.app-content .help-toc a:hover {
+    border-color: #7dd3fc;
+    color: #0369a1;
+}
+
+.app-content .help-topic {
+    --help-accent: #0284c7;
+    --help-tint: #e0f2fe;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    scroll-margin-top: 1rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow-card);
 }
 
-.app-content .help-section-header {
-    margin: 0 0 1rem;
-    padding: 0 0 .9rem;
+.app-content .help-topic--guides { --help-accent: #0d9488; --help-tint: #ccfbf1; }
+.app-content .help-topic--trouble { --help-accent: #d97706; --help-tint: #fef3c7; }
+.app-content .help-topic--modules { --help-accent: #7c3aed; --help-tint: #ede9fe; }
+.app-content .help-topic--security { --help-accent: #e11d48; --help-tint: #ffe4e6; }
+.app-content .help-topic--owner { --help-accent: #0f766e; --help-tint: #ccfbf1; }
+
+.app-content .help-topic-head {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: 1rem 1.3rem;
     border-bottom: 1px solid var(--line-soft);
+    background: linear-gradient(90deg, var(--help-tint) 0%, var(--surface) 70%);
 }
 
-.app-content .help-section-header h2 {
+.app-content .help-topic-icon {
+    display: inline-flex;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--help-accent);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.app-content .help-topic-icon svg,
+.app-content .help-module-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.app-content .help-topic-head h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+}
+
+.app-content .help-topic-head p {
+    margin: .15rem 0 0;
+    color: var(--text-muted);
+    font-size: .78rem;
+}
+
+.app-content .help-topic-body {
+    padding: 1.1rem 1.3rem 1.25rem;
+}
+
+.app-content .help-text {
+    margin: 0 0 .85rem;
+    color: var(--text-muted);
+    font-size: .82rem;
+    line-height: 1.6;
+}
+
+.app-content .help-text:last-child {
+    margin-bottom: 0;
+}
+
+.app-content .help-text strong {
+    color: var(--text);
+}
+
+.app-content .help-steps {
+    display: grid;
+    gap: .55rem;
+    margin: 0 0 .85rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: help-step;
+}
+
+.app-content .help-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .7rem .85rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    font-size: .82rem;
+    line-height: 1.55;
+}
+
+.app-content .help-steps li::before {
+    display: grid;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--help-accent);
+    color: #ffffff;
+    content: counter(help-step);
+    counter-increment: help-step;
+    font-size: .74rem;
+    font-weight: 800;
+}
+
+.app-content .help-steps li strong {
+    color: var(--text);
+}
+
+.app-content .help-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    margin: 0 0 .85rem;
+    padding: .85rem 1rem;
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    background: #f0f9ff;
+    color: #0c4a6e;
+    font-size: .8rem;
+    line-height: 1.55;
+}
+
+.app-content .help-callout svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.app-content .help-callout--warn {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.app-content .help-callout strong {
+    color: inherit;
+}
+
+.app-content .help-faq {
+    display: grid;
+    gap: .5rem;
+}
+
+.app-content .help-faq details {
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--surface);
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.app-content .help-faq details[open] {
+    border-color: #bae6fd;
+    background: #f8fdff;
+}
+
+.app-content .help-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .85rem 1rem;
+    color: var(--text);
+    font-size: .86rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.app-content .help-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.app-content .help-faq summary::after {
+    display: grid;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--help-tint);
+    color: var(--help-accent);
+    content: "+";
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.app-content .help-faq details[open] summary::after {
+    content: "–";
+}
+
+.app-content .help-faq-answer {
+    padding: 0 1rem 1rem;
+    color: var(--text-muted);
+    font-size: .82rem;
+    line-height: 1.6;
+}
+
+.app-content .help-faq-answer strong {
+    color: var(--text);
+}
+
+.app-content .help-issues {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: .75rem;
+}
+
+.app-content .help-issue {
+    padding: .9rem 1rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--surface-soft);
+}
+
+.app-content .help-issue h3 {
+    margin: 0 0 .3rem;
+    color: var(--text);
+    font-size: .95rem;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.app-content .help-issue p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .8rem;
+    line-height: 1.6;
+}
+
+.app-content .help-issue p strong {
+    color: var(--text);
+}
+
+.app-content .help-module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: .75rem;
+}
+
+.app-content .help-module {
+    --help-accent: #0284c7;
+    --help-tint: #e0f2fe;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.app-content .help-module:hover {
+    transform: translateY(-2px);
+    border-color: #bae6fd;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.app-content .help-module-head {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+}
+
+.app-content .help-module-head h3 {
     margin: 0;
     color: var(--text);
     font-size: 1rem;
     font-weight: 800;
-    letter-spacing: -0.01em;
+    line-height: 1.3;
 }
 
-.app-content .help-section-header p {
-    margin: .22rem 0 0;
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    line-height: 1.5;
+.app-content .help-module-icon {
+    display: inline-flex;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--help-tint);
+    color: var(--help-accent);
 }
 
-.app-content .faq-list {
-    display: flex;
-    flex-direction: column;
-    gap: .65rem;
+.app-content .help-module-icon svg {
+    width: 18px;
+    height: 18px;
 }
 
-.app-content .faq-item {
-    padding: .9rem 1rem;
-    border: 1px solid var(--line-soft);
-    border-radius: 14px;
-    background: var(--surface-soft);
-}
-
-.app-content .faq-item h3 {
-    margin: 0 0 .3rem;
-    color: var(--text);
-    font-size: 0.86rem;
-    font-weight: 700;
-}
-
-.app-content .faq-item p {
+.app-content .help-module p {
+    flex: 1;
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.8rem;
-    line-height: 1.6;
-}
-
-.app-content .help-question {
-    margin-bottom: .65rem;
-    padding: .9rem 1rem;
-    border: 1px solid var(--line-soft);
-    border-radius: 14px;
-    background: var(--surface-soft);
-}
-
-.app-content .help-question:last-of-type {
-    margin-bottom: 0;
-}
-
-.app-content .help-question h3 {
-    margin: 0 0 .25rem;
-    color: var(--text);
-    font-size: 0.86rem;
-    font-weight: 700;
-}
-
-.app-content .help-question p {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: .8rem;
     line-height: 1.55;
 }
 
-.app-content .help-page .form-panel > p,
-.app-content .help-page .form-panel > ul {
-    margin: 0;
-    padding: 1rem 1.35rem 1.2rem;
-    color: var(--text-muted);
-    font-size: 0.82rem;
-    line-height: 1.6;
-}
-
-.app-content .help-page .form-panel > ul {
-    padding-left: 2.6rem;
-}
-
-.app-content .help-back {
-    margin-top: 1.2rem;
-}
-
-.app-content .help-page .form-actions {
+.app-content .help-perms {
     display: flex;
-    gap: .65rem;
-    margin-top: 1rem;
-    padding: 0;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+
+.app-content .help-perm {
+    display: inline-flex;
+    padding: .18rem .45rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: .68rem;
+}
+
+.app-content .help-contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: .75rem;
+}
+
+.app-content .help-contact {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: 1rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    background: var(--surface-soft);
+}
+
+.app-content .help-contact span {
+    display: block;
+    color: var(--text-muted);
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.app-content .help-contact strong {
+    display: block;
+    margin-top: .15rem;
+    color: var(--text);
+    font-size: .86rem;
+}
+
+.app-content .help-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1.25rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line-soft);
+}
+
+.app-content .help-footer-note {
+    color: var(--text-muted);
+    font-size: .78rem;
+}
+
+.app-content .help-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .55rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: .8rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color .15s ease, color .15s ease;
+}
+
+.app-content .help-back-link:hover {
+    border-color: #7dd3fc;
+    color: #0369a1;
+}
+
+@media (max-width: 700px) {
+    .app-content .help-hero {
+        padding: 1.2rem;
+    }
+
+    .app-content .help-hero h1 {
+        font-size: 1.6rem;
+    }
 }
 
 @media (max-width: 1100px) {
@@ -1362,7 +1918,11 @@ body {
     .app-content .clinicas-page .page-header h1,
     .app-content .form-header h1,
     .app-content .title-line h1 {
-        font-size: 1.25rem;
+        font-size: 1.6rem;
+    }
+
+    .app-content .about-hero h2 {
+        font-size: 1.55rem;
     }
 
     .app-content .header-actions {
@@ -1376,7 +1936,7 @@ body {
     .auth-page .auth-title,
     .auth-page .auth-form-section h1,
     .auth-page .login-form-wrap h1 {
-        font-size: 1.25rem !important;
+        font-size: 1.5rem !important;
     }
 }
 

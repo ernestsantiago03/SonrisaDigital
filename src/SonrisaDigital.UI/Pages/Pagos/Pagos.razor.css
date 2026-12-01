@@ -27,17 +27,9 @@
 
 .table-panel { overflow: hidden; margin-bottom: 16px; border: 1px solid #e2e8f0; border-radius: 4px; background: white; }
 .table-summary { padding: 11px 13px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 11px; }
+/* Cada tabla muestra sus 10 filas completas: el panel crece con ellas y solo
+   se desplaza en horizontal cuando la pantalla es angosta. */
 .table-scroll { overflow-x: auto; }
-
-/* El cuadro queda fijo y solo se mueven las filas (igual que en el inicio) */
-.table-panel .table-scroll { max-height: 320px; overflow-y: auto; padding-right: 4px; }
-/* Mantiene los encabezados pegados arriba mientras se deslizan las filas */
-.table-panel .payments-table thead { position: sticky; top: 0; z-index: 2; background-color: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
-/* Barra de desplazamiento fina, como en el inicio */
-.table-panel .table-scroll::-webkit-scrollbar { width: 6px; }
-.table-panel .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
-.table-panel .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-.table-panel .table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 .payments-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .payments-table th { padding: 9px 12px; background: #f8fafc; color: #64748b; font-size: 10px; font-weight: 700; text-align: left; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
 .payments-table td { padding: 10px 12px; border-top: 1px solid #f1f5f9; color: #64748b; white-space: nowrap; }

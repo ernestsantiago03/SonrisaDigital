@@ -32,7 +32,7 @@ namespace SonrisaDigital.Services.Pagos;
 /// Orden de lectura del archivo:
 ///  1) Totales para las tarjetas          → GetResumenAsync
 ///  2) Consultas de lectura               → GetDetalleAsync, GetByPacienteAsync,
-///                                          SearchTratamientosPagedAsync, GetHistorialAsync
+///                                          SearchTratamientosPagedAsync, GetHistorialPagedAsync
 ///  3) Registrar un pago nuevo            → RegistrarAsync
 ///  4) Ayudantes privados                 → ToDetalle, TotalPagado, ToListItem,
 ///                                          ObtenerNombreRegistrador
@@ -206,31 +206,37 @@ public sealed class PagoService(
     }
 
     /// <summary>
-    /// Últimos pagos registrados en el sistema (por defecto 10), del más reciente al más antiguo.
-    /// Alimenta la tabla "Historial de pagos".
+    /// Página del historial de pagos registrados en el sistema (10 por defecto), del más
+    /// reciente al más antiguo. Alimenta la tabla "Historial de pagos".
     /// </summary>
-    public async Task<IReadOnlyList<PagoHistorialDto>> GetHistorialAsync(
-        int cantidad = 10,
+    public async Task<PagedResult<PagoHistorialDto>> GetHistorialPagedAsync(
+        int page = 1,
+        int pageSize = 10,
         CancellationToken cancellationToken = default)
     {
         await authorizationService.AsegurarPermisoAsync(currentUserService, "Pagos.Ver", "No tienes permiso para consultar pagos.");
 
-        // Paso 1: pedir los últimos pagos (el repositorio ya los trae ordenados por fecha
-        // descendente y corta la lista en "cantidad" filas).
-        var pagos = await repository.GetHistorialAsync(cantidad, cancellationToken);
+        // Paso 1: pedir la página de pagos (el repositorio ordena por fecha descendente
+        // y aplica el conteo total para la paginación).
+        var (pagina, tamano) = NormalizarPagina(page, pageSize);
+        var pagos = await repository.GetHistorialPagedAsync(pagina, tamano, cancellationToken);
 
         // Paso 2: convertir cada pago a la fila que ve el usuario en la tabla.
-        return pagos
-            .Select(payment => new PagoHistorialDto(
-                payment.Id,
-                payment.TratamientoRealizadoId,
-                payment.Fecha,
-                $"{payment.TratamientoRealizado.Paciente.Nombres} {payment.TratamientoRealizado.Paciente.Apellidos}",
-                payment.TratamientoRealizado.Tratamiento.Nombre,
-                payment.Monto,
-                payment.MetodoPago,
-                ObtenerNombreRegistrador(payment.Usuario)))
-            .ToList();
+        return new PagedResult<PagoHistorialDto>(
+            pagos.Items
+                .Select(payment => new PagoHistorialDto(
+                    payment.Id,
+                    payment.TratamientoRealizadoId,
+                    payment.Fecha,
+                    $"{payment.TratamientoRealizado.Paciente.Nombres} {payment.TratamientoRealizado.Paciente.Apellidos}",
+                    payment.TratamientoRealizado.Tratamiento.Nombre,
+                    payment.Monto,
+                    payment.MetodoPago,
+                    ObtenerNombreRegistrador(payment.Usuario)))
+                .ToList(),
+            pagos.Total,
+            pagos.Page,
+            pagos.PageSize);
     }
 
     // =========================================================================================

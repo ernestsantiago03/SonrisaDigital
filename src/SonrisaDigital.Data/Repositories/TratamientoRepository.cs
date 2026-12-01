@@ -92,7 +92,8 @@ public sealed class TratamientoRepository(ApplicationDbContext dbContext) : ITra
     // =====================================================================
 
     public async Task<PagedResult<TratamientoRealizado>> SearchRealizadosAsync(
-        string? searchTerm,
+        DateOnly? desde,
+        DateOnly? hasta,
         EstadoTratamiento? estado,
         int page,
         int pageSize,
@@ -103,31 +104,36 @@ public sealed class TratamientoRepository(ApplicationDbContext dbContext) : ITra
 
         IQueryable<TratamientoRealizado> query = dbContext.TratamientosRealizados.AsNoTracking();
 
+        if (desde.HasValue)
+        {
+            query = query.Where(tratamiento => tratamiento.Fecha >= desde.Value);
+        }
+
+        if (hasta.HasValue)
+        {
+            query = query.Where(tratamiento => tratamiento.Fecha <= hasta.Value);
+        }
+
         if (estado.HasValue)
         {
             query = query.Where(tratamiento => tratamiento.Estado == estado.Value);
         }
 
-        if (!string.IsNullOrWhiteSpace(searchTerm))
-        {
-            var term = searchTerm.Trim();
-            query = query.Where(tratamiento =>
-                tratamiento.Paciente.Nombres.Contains(term) ||
-                tratamiento.Paciente.Apellidos.Contains(term) ||
-                tratamiento.Tratamiento.Nombre.Contains(term) ||
-                tratamiento.Odontologo.Nombres.Contains(term) ||
-                tratamiento.Odontologo.Apellidos.Contains(term));
-        }
-
         var total = await query.CountAsync(cancellationToken);
 
+        // Primero los tratamientos que todavía tienen saldo (o que no están
+        // cancelados), y al final los pagados y los cancelados. Dentro de cada
+        // grupo, el más reciente primero.
         var items = await query
             .Include(tratamiento => tratamiento.Paciente)
             .Include(tratamiento => tratamiento.Tratamiento)
             .Include(tratamiento => tratamiento.Odontologo)
             .Include(tratamiento => tratamiento.PiezaDental)
             .Include(tratamiento => tratamiento.Pagos)
-            .OrderByDescending(tratamiento => tratamiento.Fecha)
+            .OrderBy(tratamiento =>
+                tratamiento.Estado == EstadoTratamiento.Cancelado
+                || tratamiento.Precio - (tratamiento.Pagos.Sum(pago => (decimal?)pago.Monto) ?? 0m) <= 0m)
+            .ThenByDescending(tratamiento => tratamiento.Fecha)
             .ThenByDescending(tratamiento => tratamiento.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -186,8 +192,10 @@ public sealed class TratamientoRepository(ApplicationDbContext dbContext) : ITra
     public async Task<IReadOnlyList<Paciente>> GetPacientesAsync(CancellationToken cancellationToken = default) =>
         await dbContext.Pacientes
             .AsNoTracking()
-            .OrderBy(paciente => paciente.Apellidos)
-            .ThenBy(paciente => paciente.Nombres)
+            // El desplegable muestra "Nombres Apellidos": se ordena por ese mismo texto
+            // para que aparezca de la A a la Z, igual que el catálogo de tratamientos.
+            .OrderBy(paciente => paciente.Nombres)
+            .ThenBy(paciente => paciente.Apellidos)
             .Select(paciente => new Paciente
             {
                 Id = paciente.Id,

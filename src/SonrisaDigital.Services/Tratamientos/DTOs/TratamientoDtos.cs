@@ -119,3 +119,15 @@ public sealed record PacienteOptionDto(int Id, string Nombre, bool Activo);
 public sealed record OdontologoOptionDto(int Id, string Nombre, bool Activo);
 
 public sealed record PiezaDentalOptionDto(int Id, string NumeroFDI, string Nombre);
+
+/// <summary>
+/// Pieza dental del paciente para el formulario de tratamientos realizados: incluye el
+/// estado que tiene hoy en su odontograma para que el odontólogo elija con contexto clínico.
+/// </summary>
+public sealed record PiezaPacienteOptionDto(
+    int Id,
+    string NumeroFDI,
+    string Nombre,
+    EstadoOdontograma Estado,
+    bool TieneRegistro,
+    string? Odontologo);

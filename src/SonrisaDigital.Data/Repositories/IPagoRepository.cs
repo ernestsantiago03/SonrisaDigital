@@ -54,9 +54,12 @@ public interface IPagoRepository
         int pacienteId,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Últimos pagos registrados, del más reciente al más antiguo.</summary>
-    Task<IReadOnlyList<Pago>> GetHistorialAsync(
-        int cantidad,
+    /// <summary>
+    /// Página del historial de pagos, del más reciente al más antiguo.
+    /// </summary>
+    Task<PagedResult<Pago>> GetHistorialPagedAsync(
+        int page,
+        int pageSize,
         CancellationToken cancellationToken = default);
 
     /// <summary>Prepara un pago nuevo para insertarlo en la base de datos.</summary>
