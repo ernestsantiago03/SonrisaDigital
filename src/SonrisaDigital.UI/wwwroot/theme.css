@@ -609,6 +609,21 @@ body {
     text-decoration: underline;
 }
 
+/* Los nombres de pacientes son datos, no acciones: usan la misma tinta que
+   en Pacientes. El azul se reserva para los enlaces de acción (Ver, Editar). */
+.app-content .patient-name,
+.app-content .resultados-nombre {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.app-content .patient-name:hover,
+.app-content .resultados-nombre:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+}
+
 /* ----------------------------------------------------------------------------
    4. Formularios y campos
    ---------------------------------------------------------------------------- */
