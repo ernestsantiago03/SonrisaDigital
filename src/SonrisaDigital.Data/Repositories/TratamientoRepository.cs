@@ -192,8 +192,10 @@ public sealed class TratamientoRepository(ApplicationDbContext dbContext) : ITra
     public async Task<IReadOnlyList<Paciente>> GetPacientesAsync(CancellationToken cancellationToken = default) =>
         await dbContext.Pacientes
             .AsNoTracking()
-            .OrderBy(paciente => paciente.Apellidos)
-            .ThenBy(paciente => paciente.Nombres)
+            // El desplegable muestra "Nombres Apellidos": se ordena por ese mismo texto
+            // para que aparezca de la A a la Z, igual que el catálogo de tratamientos.
+            .OrderBy(paciente => paciente.Nombres)
+            .ThenBy(paciente => paciente.Apellidos)
             .Select(paciente => new Paciente
             {
                 Id = paciente.Id,
