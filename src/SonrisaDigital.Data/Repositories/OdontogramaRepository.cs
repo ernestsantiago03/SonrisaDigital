@@ -88,26 +88,22 @@ public sealed class OdontogramaRepository(ApplicationDbContext dbContext) : IOdo
     /// El catálogo completo de piezas dentales (las 32), ordenado por su número FDI.
     /// Estas piezas son las mismas para todos los pacientes.
     /// </summary>
-    public Task<IReadOnlyList<PiezaDental>> GetPiecesAsync(CancellationToken cancellationToken = default) =>
-        dbContext.PiezasDentales.AsNoTracking()
+    public async Task<IReadOnlyList<PiezaDental>> GetPiecesAsync(CancellationToken cancellationToken = default) =>
+        await dbContext.PiezasDentales.AsNoTracking()
             .OrderBy(piece => piece.NumeroFDI)
-            .ToListAsync(cancellationToken)
-            // ToListAsync devuelve List<PiezaDental> y el método promete IReadOnlyList; esto
-            // solo convierte el tipo de la lista ya terminada (no cambia los datos).
-            .ContinueWith(task => (IReadOnlyList<PiezaDental>)task.Result, cancellationToken);
+            .ToListAsync(cancellationToken);
 
     /// <summary>
     /// Los registros del odontograma de un paciente: solo las piezas que se le han tocado,
     /// con su pieza dental y el odontólogo que hizo el cambio.
     /// </summary>
-    public Task<IReadOnlyList<RegistroOdontograma>> GetRecordsAsync(int pacienteId, CancellationToken cancellationToken = default) =>
-        dbContext.RegistrosOdontograma.AsNoTracking()
+    public async Task<IReadOnlyList<RegistroOdontograma>> GetRecordsAsync(int pacienteId, CancellationToken cancellationToken = default) =>
+        await dbContext.RegistrosOdontograma.AsNoTracking()
             // Include: traer también la pieza y el odontólogo relacionados (si no, vendrían null).
             .Include(record => record.PiezaDental)
             .Include(record => record.Odontologo)
             .Where(record => record.PacienteId == pacienteId)
-            .ToListAsync(cancellationToken)
-            .ContinueWith(task => (IReadOnlyList<RegistroOdontograma>)task.Result, cancellationToken);
+            .ToListAsync(cancellationToken);
 
     /// <summary>
     /// El id del odontólogo que le corresponde a un usuario del sistema (para saber quién

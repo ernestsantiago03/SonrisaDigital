@@ -96,8 +96,8 @@ public sealed class HistoriaClinicaRepository(ApplicationDbContext dbContext) : 
     /// Consultas clínicas del paciente, de la más reciente a la más antigua, incluyendo
     /// al odontólogo que la atendió.
     /// </summary>
-    public Task<IReadOnlyList<ConsultaClinica>> GetConsultasAsync(int pacienteId, CancellationToken cancellationToken = default) =>
-        dbContext.ConsultasClinicas.AsNoTracking()
+    public async Task<IReadOnlyList<ConsultaClinica>> GetConsultasAsync(int pacienteId, CancellationToken cancellationToken = default) =>
+        await dbContext.ConsultasClinicas.AsNoTracking()
             // Include: trae también la fila del odontólogo relacionado, para poder mostrar su
             // nombre sin hacer una consulta extra por cada consulta.
             .Include(consultation => consultation.Odontologo)
@@ -106,11 +106,7 @@ public sealed class HistoriaClinicaRepository(ApplicationDbContext dbContext) : 
             // registrada) va primero.
             .OrderByDescending(consultation => consultation.Fecha)
             .ThenByDescending(consultation => consultation.Id)
-            .ToListAsync(cancellationToken)
-            // ToListAsync devuelve una List<ConsultaClinica> y el método promete
-            // IReadOnlyList<ConsultaClinica>; esto solo convierte el tipo de la lista
-            // ya terminada (no cambia los datos).
-            .ContinueWith(task => (IReadOnlyList<ConsultaClinica>)task.Result, cancellationToken);
+            .ToListAsync(cancellationToken);
 
     /// <summary>
     /// Una consulta clínica por su id. Aquí NO se usa AsNoTracking porque el método se usa

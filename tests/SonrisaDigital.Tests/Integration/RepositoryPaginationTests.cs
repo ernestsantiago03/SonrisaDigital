@@ -343,4 +343,33 @@ public sealed class PagoRepositoryTests(SqlServerFixture fixture)
         Assert.Equal(140m, totales.TotalCobrado);
         Assert.Equal(2, totales.TratamientosConSaldo);
     }
+
+    [Fact]
+    public async Task UnTratamientoCanceladoNoSumaFacturadoNiSaldoPendiente()
+    {
+        await using var db = fixture.CreateContext();
+        var paciente = await TestData.CrearPacienteAsync(db);
+        var odontologo = await TestData.CrearOdontologoAsync(db);
+        var catalogo = await TestData.CrearTratamientoCatalogoAsync(db);
+
+        var repositorio = new PagoRepository(db);
+        var antes = await repositorio.GetTotalesAsync();
+
+        var cancelado = await TestData.CrearTratamientoRealizadoAsync(
+            db, paciente.Id, odontologo.Id, catalogo.Id, precio: 250m);
+        cancelado.Estado = EstadoTratamiento.Cancelado;
+        await db.SaveChangesAsync();
+
+        var despues = await repositorio.GetTotalesAsync();
+        var pagina = await repositorio.SearchTratamientosPagedAsync(
+            searchTerm: null,
+            estado: null,
+            paciente.Id,
+            page: 1,
+            pageSize: 10);
+
+        Assert.Equal(antes.TotalFacturado, despues.TotalFacturado);
+        Assert.Equal(antes.TratamientosConSaldo, despues.TratamientosConSaldo);
+        Assert.Empty(pagina.Items);
+    }
 }

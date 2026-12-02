@@ -153,7 +153,9 @@ public sealed class ReporteService(
             TratamientosEnProceso: tratamientos.Count(tratamiento => tratamiento.Estado == EstadoTratamiento.EnProceso),
             TratamientosCompletados: tratamientos.Count(tratamiento => tratamiento.Estado == EstadoTratamiento.Completado),
             TratamientosCancelados: tratamientos.Count(tratamiento => tratamiento.Estado == EstadoTratamiento.Cancelado),
-            TratamientosFacturado: tratamientos.Sum(tratamiento => tratamiento.Precio),
+            TratamientosFacturado: tratamientos
+                .Where(tratamiento => tratamiento.Estado != EstadoTratamiento.Cancelado)
+                .Sum(tratamiento => tratamiento.Precio),
             Pagos: pagos);
     }
 
