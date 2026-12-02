@@ -48,6 +48,19 @@ public interface ITratamientoService
         IReadOnlyCollection<int> tratamientoIds,
         CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Igual que la sobrecarga anterior, pero permite indicar el monto acordado para cada
+    /// tratamiento del plan (la pantalla de la consulta deja ajustar el precio). Un precio
+    /// vacío o no mayor que cero usa el precio base del catálogo.
+    /// </summary>
+    Task<int> RegistrarRealizadosDeConsultaAsync(
+        int consultaId,
+        int pacienteId,
+        int odontologoId,
+        DateOnly fecha,
+        IReadOnlyCollection<TratamientoPlanItemDto> tratamientos,
+        CancellationToken cancellationToken = default);
+
     Task UpdateRealizadoAsync(TratamientoRealizadoFormDto model, CancellationToken cancellationToken = default);
 
     Task CancelarRealizadoAsync(int id, CancellationToken cancellationToken = default);

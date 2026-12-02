@@ -416,17 +416,32 @@ public sealed class TratamientoService(
         return creado!.Id;
     }
 
-    public async Task<int> RegistrarRealizadosDeConsultaAsync(
+    public Task<int> RegistrarRealizadosDeConsultaAsync(
         int consultaId,
         int pacienteId,
         int odontologoId,
         DateOnly fecha,
         IReadOnlyCollection<int> tratamientoIds,
+        CancellationToken cancellationToken = default) =>
+        RegistrarRealizadosDeConsultaAsync(
+            consultaId,
+            pacienteId,
+            odontologoId,
+            fecha,
+            tratamientoIds.Select(id => new TratamientoPlanItemDto(id, null)).ToArray(),
+            cancellationToken);
+
+    public async Task<int> RegistrarRealizadosDeConsultaAsync(
+        int consultaId,
+        int pacienteId,
+        int odontologoId,
+        DateOnly fecha,
+        IReadOnlyCollection<TratamientoPlanItemDto> tratamientos,
         CancellationToken cancellationToken = default)
     {
         await authorizationService.AsegurarPermisoAsync(currentUserService, "Tratamientos.Crear", "No tienes permiso para registrar tratamientos.");
 
-        if (consultaId <= 0 || tratamientoIds.Count == 0)
+        if (consultaId <= 0 || tratamientos.Count == 0)
         {
             return 0;
         }
@@ -435,31 +450,35 @@ public sealed class TratamientoService(
         // se omiten para no crear filas duplicadas.
         var yaRegistrados = await repository.GetTratamientoIdsByConsultaAsync(consultaId, cancellationToken);
 
-        var nuevos = tratamientoIds
-            .Where(id => id > 0)
-            .Distinct()
-            .Except(yaRegistrados)
+        // Se queda con la primera línea de cada tratamiento (el plan no repite tratamientos).
+        var nuevos = tratamientos
+            .Where(item => item.TratamientoId > 0)
+            .GroupBy(item => item.TratamientoId)
+            .Select(group => group.First())
+            .Where(item => !yaRegistrados.Contains(item.TratamientoId))
             .ToList();
 
         var registrados = 0;
-        foreach (var tratamientoId in nuevos)
+        foreach (var item in nuevos)
         {
-            // Se usa el precio vigente del catálogo, no el que tenía la pantalla al abrirse.
-            var tratamiento = await repository.GetByIdAsync(tratamientoId, cancellationToken);
+            var tratamiento = await repository.GetByIdAsync(item.TratamientoId, cancellationToken);
             if (tratamiento is null || tratamiento.Estado != EstadoRegistro.Activo)
             {
                 continue;
             }
 
+            // Se respeta el monto acordado en la consulta; si no viene, se usa el del catálogo.
+            var precio = item.Precio is > 0m ? item.Precio.Value : tratamiento.PrecioBase;
+
             await CreateRealizadoAsync(
                 new TratamientoRealizadoFormDto
                 {
                     PacienteId = pacienteId,
-                    TratamientoId = tratamientoId,
+                    TratamientoId = item.TratamientoId,
                     OdontologoId = odontologoId,
                     ConsultaId = consultaId,
                     Fecha = fecha,
-                    Precio = tratamiento.PrecioBase
+                    Precio = precio
                 },
                 cancellationToken);
 

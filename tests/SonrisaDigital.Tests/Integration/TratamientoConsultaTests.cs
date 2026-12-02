@@ -87,6 +87,30 @@ public sealed class TratamientoConsultaTests(SqlServerFixture fixture) : IClassF
     }
 
     [Fact]
+    public async Task LosTratamientosDelPlanUsanElMontoIndicadoEnLaConsulta()
+    {
+        var (paciente, odontologo, catalogo) = await PrepararAsync();
+        var consultaId = await CrearConsultaAsync(paciente.Id, odontologo.Id);
+        await using var provider = await CrearProveedorAsync();
+        var servicio = provider.GetRequiredService<ITratamientoService>();
+
+        var registrados = await servicio.RegistrarRealizadosDeConsultaAsync(
+            consultaId,
+            paciente.Id,
+            odontologo.Id,
+            RelojNegocio.HoyDateOnly(),
+            [new TratamientoPlanItemDto(catalogo.Id, 999.50m)]);
+
+        Assert.Equal(1, registrados);
+
+        await using var comprobacion = fixture.CreateContext();
+        var guardado = await comprobacion.TratamientosRealizados
+            .SingleAsync(item => item.ConsultaId == consultaId);
+
+        Assert.Equal(999.50m, guardado.Precio);
+    }
+
+    [Fact]
     public async Task LosTratamientosDelPlanNoSeDuplicanAlCompletarLaConsulta()
     {
         var (paciente, odontologo, catalogo) = await PrepararAsync();

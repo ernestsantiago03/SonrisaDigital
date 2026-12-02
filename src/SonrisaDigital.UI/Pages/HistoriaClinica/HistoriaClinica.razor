@@ -1,12 +1,14 @@
 @page "/historia-clinica"
 @page "/historia-clinica/{PacienteId:int}"
 @attribute [Authorize(Policy = "HistoriaClinica.Ver")]
+@using System.Globalization
 @using SonrisaDigital.Data.Common
 @using SonrisaDigital.Data.Entities
 @using SonrisaDigital.Services.HistoriasClinicas
 @using SonrisaDigital.Services.HistoriasClinicas.DTOs
 @using SonrisaDigital.Services.Tratamientos
 @using TratamientoOpcion = SonrisaDigital.Services.Tratamientos.DTOs.TratamientoOptionDto
+@using TratamientoPlanItemDto = SonrisaDigital.Services.Tratamientos.DTOs.TratamientoPlanItemDto
 @inject IHistoriaClinicaService HistoriaService
 @inject ITratamientoService TratamientoService
 @inject AuthenticationStateProvider AuthenticationStateProvider
@@ -630,31 +632,49 @@
                                 <option value="0">Agregar tratamiento del catálogo…</option>
                                 @foreach (var tratamiento in tratamientosCatalogo)
                                 {
-                                    <option value="@tratamiento.Id">@tratamiento.Nombre</option>
+                                    <option value="@tratamiento.Id">@tratamiento.Nombre (@Money(tratamiento.PrecioBase))</option>
                                 }
                             </select>
                         }
 
-                        @if (LineasDelPlan().Length > 0)
+                        @if (lineasPlan.Count > 0)
                         {
-                            <div class="plan-chips" aria-label="Tratamientos incluidos en el plan">
-                                @foreach (var linea in LineasDelPlan())
+                            <div class="plan-lines" aria-label="Tratamientos incluidos en el plan">
+                                @foreach (var linea in lineasPlan)
                                 {
-                                    var enCatalogo = BuscarTratamientoDeLinea(linea) is not null;
-                                    <span class="plan-chip @(enCatalogo ? string.Empty : "plan-chip-libre")">
-                                        <span>@linea</span>
+                                    <div @key="linea" class="plan-line @(linea.TratamientoId > 0 ? string.Empty : "plan-line-libre")">
+                                        <span class="plan-line-name">@linea.Nombre</span>
+                                        @if (linea.TratamientoId > 0)
+                                        {
+                                            <span class="plan-line-price">
+                                                <span class="plan-line-currency">RD$</span>
+                                                <span class="plan-price-field">
+                                                    <InputNumber class="form-control plan-price-input"
+                                                                 step="0.01"
+                                                                 min="0.01"
+                                                                 aria-label="@($"Monto de {linea.Nombre}")"
+                                                                 ParsingErrorMessage="Escribe un monto válido."
+                                                                 @bind-Value="linea.Precio" />
+                                                    <ValidationMessage For="@(() => linea.Precio)" />
+                                                </span>
+                                            </span>
+                                        }
                                         <button type="button"
-                                                class="plan-chip-remove"
-                                                aria-label="Quitar @linea del plan"
+                                                class="plan-line-remove"
+                                                aria-label="Quitar @linea.Nombre del plan"
                                                 title="Quitar del plan"
                                                 @onclick="() => QuitarLineaDelPlan(linea)">&times;</button>
-                                    </span>
+                                    </div>
                                 }
+                                <div class="plan-total">
+                                    <span>Total del plan</span>
+                                    <strong>@Money(TotalDelPlan())</strong>
+                                </div>
                             </div>
                         }
                         else if (tratamientosCatalogo.Count > 0)
                         {
-                            <p class="plan-hint">Elige uno o más tratamientos del catálogo para armar el plan.</p>
+                            <p class="plan-hint">Elige uno o más tratamientos del catálogo para armar el plan y ajusta el monto de cada uno.</p>
                         }
                         else if (catalogoTratamientosDisponible)
                         {
@@ -725,26 +745,48 @@
     private List<TratamientoOpcion> tratamientosCatalogo = [];            // tratamientos activos de la clínica
     private bool catalogoTratamientosDisponible = true;                   // ¿se pudo consultar el catálogo?
     private int tratamientoPlanId;                                        // tratamiento elegido en el desplegable
+    private List<LineaPlan> lineasPlan = [];                              // tratamientos del plan con su monto
 
     /// <summary>
-    /// Busca en el catálogo el tratamiento cuyo nombre coincide con una línea del plan.
-    /// Devuelve null cuando la línea es texto libre de una consulta antigua.
+    /// Una línea del plan de la consulta: un tratamiento del catálogo y el monto acordado
+    /// para este paciente. Las líneas de texto libre (consultas antiguas) no tienen monto.
     /// </summary>
-    private TratamientoOpcion? BuscarTratamientoDeLinea(string linea) =>
-        tratamientosCatalogo.FirstOrDefault(tratamiento =>
-            string.Equals(tratamiento.Nombre, linea, StringComparison.OrdinalIgnoreCase));
+    private sealed class LineaPlan
+    {
+        public int TratamientoId { get; init; }
+        public string Nombre { get; init; } = string.Empty;
+        public decimal Precio { get; set; }
+    }
 
     /// <summary>
-    /// Ids de los tratamientos del catálogo incluidos en el plan. Son los que se registran
-    /// como tratamientos realizados al guardar la consulta.
+    /// Arma las líneas del plan a partir del texto guardado en la consulta. Las líneas que
+    /// coinciden con un tratamiento del catálogo quedan con su precio base (que el usuario
+    /// puede ajustar); las que no coinciden se muestran como texto libre, sin monto.
     /// </summary>
-    private IReadOnlyList<int> TratamientosDelPlanIds() =>
-        LineasDelPlan()
-            .Select(BuscarTratamientoDeLinea)
-            .Where(tratamiento => tratamiento is not null)
-            .Select(tratamiento => tratamiento!.Id)
-            .Distinct()
-            .ToArray();
+    private void CargarLineasDelPlan(string? plan)
+    {
+        lineasPlan = (plan ?? string.Empty)
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(linea =>
+            {
+                var tratamiento = tratamientosCatalogo.FirstOrDefault(item =>
+                    string.Equals(item.Nombre, linea, StringComparison.OrdinalIgnoreCase));
+
+                return new LineaPlan
+                {
+                    TratamientoId = tratamiento?.Id ?? 0,
+                    Nombre = tratamiento?.Nombre ?? linea,
+                    Precio = tratamiento?.PrecioBase ?? 0m
+                };
+            })
+            .ToList();
+    }
+
+    /// <summary>Monto total de los tratamientos del plan (solo las líneas del catálogo).</summary>
+    private decimal TotalDelPlan() =>
+        lineasPlan
+            .Where(linea => linea.TratamientoId > 0)
+            .Sum(linea => linea.Precio);
 
     // --- Modo detalle / edición de la historia general ---
     // Las secciones se identifican con estos dos nombres para saber cuál está abierta.
@@ -1063,6 +1105,7 @@
         // Paso 1: limpiar errores anteriores y armar el formulario en blanco.
         errorConsulta = null;
         tratamientoPlanId = 0;
+        lineasPlan = [];
         consultaForm = new ConsultaClinicaFormDto
         {
             PacienteId = model.PacienteId,
@@ -1095,6 +1138,7 @@
         // que ya existe (y no creando una nueva).
         errorConsulta = null;
         tratamientoPlanId = 0;
+        lineasPlan = [];
         consultaForm = new ConsultaClinicaFormDto
         {
             Id = consulta.Id,
@@ -1110,6 +1154,10 @@
         // Paso 2: cargar los odontólogos (el tratante se puede corregir). No se preselecciona el
         // odontólogo de la sesión: se respeta el que ya tenía la consulta.
         await PrepararVentanaConsultaAsync(preseleccionarVinculado: false);
+
+        // Las líneas del plan se arman después de tener el catálogo, para recuperar el monto
+        // base de cada tratamiento ya escrito en la consulta.
+        CargarLineasDelPlan(consultaForm.PlanTratamiento);
 
         // Paso 3: si el odontólogo que firmó la consulta ya no está activo, no aparece en la
         // lista; en ese caso se deja el desplegable sin elegir (así lo que se ve en pantalla y
@@ -1193,8 +1241,8 @@
     }
 
     /// <summary>
-    /// Agrega al plan el tratamiento elegido en el desplegable del catálogo.
-    /// Se guarda una línea por tratamiento y se evita duplicar el mismo nombre.
+    /// Agrega al plan el tratamiento elegido en el desplegable del catálogo, con su precio
+    /// base como monto inicial (el usuario lo puede ajustar en la línea).
     /// </summary>
     private void AgregarTratamientoAlPlan()
     {
@@ -1206,32 +1254,42 @@
             return;
         }
 
-        var lineas = LineasDelPlan().ToList();
-        if (lineas.Any(linea => string.Equals(linea, tratamiento.Nombre, StringComparison.OrdinalIgnoreCase)))
+        // Se evita duplicar el mismo tratamiento (por id o por nombre) en el plan.
+        if (lineasPlan.Any(linea =>
+                linea.TratamientoId == tratamiento.Id ||
+                string.Equals(linea.Nombre, tratamiento.Nombre, StringComparison.OrdinalIgnoreCase)))
         {
             return;
         }
 
-        lineas.Add(tratamiento.Nombre);
-        consultaForm.PlanTratamiento = string.Join('\n', lineas);
+        lineasPlan.Add(new LineaPlan
+        {
+            TratamientoId = tratamiento.Id,
+            Nombre = tratamiento.Nombre,
+            Precio = tratamiento.PrecioBase
+        });
+
+        SincronizarPlanTexto();
     }
 
     /// <summary>
     /// Quita del plan la línea indicada. Sirve tanto para los tratamientos del catálogo
     /// como para el texto libre que pudiera venir de una consulta antigua.
     /// </summary>
-    private void QuitarLineaDelPlan(string linea)
+    private void QuitarLineaDelPlan(LineaPlan linea)
     {
-        var lineas = LineasDelPlan()
-            .Where(item => !string.Equals(item, linea, StringComparison.OrdinalIgnoreCase));
-
-        consultaForm.PlanTratamiento = string.Join('\n', lineas);
+        lineasPlan.Remove(linea);
+        SincronizarPlanTexto();
     }
 
-    /// <summary>Parte el plan en líneas limpias (una por tratamiento o indicación).</summary>
-    private string[] LineasDelPlan() =>
-        (consultaForm.PlanTratamiento ?? string.Empty)
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    /// <summary>
+    /// Vuelve a escribir el texto del plan con los nombres de las líneas actuales. Es lo que
+    /// se guarda en la consulta (el monto vive en el tratamiento realizado que se crea).
+    /// </summary>
+    private void SincronizarPlanTexto()
+    {
+        consultaForm.PlanTratamiento = string.Join('\n', lineasPlan.Select(linea => linea.Nombre));
+    }
 
     /// <summary>Cierra la ventana de la consulta sin guardar nada.</summary>
     private void CerrarModalConsulta()
@@ -1251,6 +1309,14 @@
         if (model is null)
         {
             errorConsulta = "No se pudo cargar la historia clínica.";
+            return;
+        }
+
+        // Los montos del plan deben ser válidos antes de guardar. Se revisan aquí porque el
+        // precio de cada línea no forma parte del modelo de la consulta.
+        if (lineasPlan.Any(linea => linea.TratamientoId > 0 && (linea.Precio <= 0m || linea.Precio > 9999999.99m)))
+        {
+            errorConsulta = "El monto de cada tratamiento del plan debe ser mayor que cero.";
             return;
         }
 
@@ -1316,13 +1382,18 @@
 
     /// <summary>
     /// Registra como tratamientos realizados los tratamientos del catálogo que quedaron en el
-    /// plan. Devuelve un aviso para la pantalla cuando no se pudieron registrar, o null si
-    /// todo salió bien (o si el plan no tenía tratamientos del catálogo).
+    /// plan, con el monto indicado en cada línea. Devuelve un aviso para la pantalla cuando no
+    /// se pudieron registrar, o null si todo salió bien (o si el plan no tenía tratamientos
+    /// del catálogo).
     /// </summary>
     private async Task<string?> RegistrarTratamientosDelPlanAsync(int consultaId)
     {
-        var tratamientoIds = TratamientosDelPlanIds();
-        if (tratamientoIds.Count == 0)
+        var tratamientos = lineasPlan
+            .Where(linea => linea.TratamientoId > 0)
+            .Select(linea => new TratamientoPlanItemDto(linea.TratamientoId, linea.Precio))
+            .ToList();
+
+        if (tratamientos.Count == 0)
         {
             return null;
         }
@@ -1334,7 +1405,7 @@
                 consultaForm.PacienteId,
                 consultaForm.OdontologoId,
                 consultaForm.Fecha,
-                tratamientoIds);
+                tratamientos);
 
             return registrados switch
             {
@@ -1490,4 +1561,17 @@
         EstadoConsulta.Cerrada => "inactive",
         _ => "cancelled"
     };
+
+    // Cultura usada para mostrar los montos con separador de miles y decimales.
+    private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-DO");
+
+    /// <summary>Formatea un monto como "RD$1,500" o "RD$1,500.50".</summary>
+    private static string Money(decimal value)
+    {
+        var texto = value == decimal.Truncate(value)
+            ? value.ToString("N0", Cultura)
+            : value.ToString("N2", Cultura);
+
+        return $"RD${texto}";
+    }
 }
