@@ -37,27 +37,28 @@ public sealed class PagoRepository(ApplicationDbContext dbContext) : IPagoReposi
 
     /// <summary>
     /// Calcula los totales del módulo de pagos con consultas agregadas. Solo se consideran
-    /// tratamientos con precio, igual que en la lista de pagos.
+    /// tratamientos cobrables: con precio y no cancelados, igual que en la lista de pagos.
     /// </summary>
     public async Task<PagoTotales> GetTotalesAsync(CancellationToken cancellationToken = default)
     {
         // Total facturado: suma de los precios de los tratamientos cobrables.
         var totalFacturado = await dbContext.TratamientosRealizados
             .AsNoTracking()
-            .Where(treatment => treatment.Precio > 0)
+            .Where(treatment => treatment.Precio > 0 && treatment.Estado != EstadoTratamiento.Cancelado)
             .SumAsync(treatment => (decimal?)treatment.Precio, cancellationToken) ?? 0m;
 
         // Total cobrado: suma de los pagos que pertenecen a esos mismos tratamientos.
         var totalCobrado = await dbContext.Pagos
             .AsNoTracking()
-            .Where(payment => payment.TratamientoRealizado.Precio > 0)
+            .Where(payment => payment.TratamientoRealizado.Precio > 0
+                && payment.TratamientoRealizado.Estado != EstadoTratamiento.Cancelado)
             .SumAsync(payment => (decimal?)payment.Monto, cancellationToken) ?? 0m;
 
         // Un tratamiento sigue con saldo cuando su precio supera la suma de sus pagos.
         // La suma se hace como subconsulta dentro de la misma consulta SQL.
         var tratamientosConSaldo = await dbContext.TratamientosRealizados
             .AsNoTracking()
-            .Where(treatment => treatment.Precio > 0)
+            .Where(treatment => treatment.Precio > 0 && treatment.Estado != EstadoTratamiento.Cancelado)
             .CountAsync(
                 treatment => treatment.Precio >
                     (treatment.Pagos.Sum(payment => (decimal?)payment.Monto) ?? 0m),
@@ -82,11 +83,11 @@ public sealed class PagoRepository(ApplicationDbContext dbContext) : IPagoReposi
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        // Paso 1: armar la consulta base. Solo se consideran tratamientos con precio,
-        // que son los que pueden generar pagos.
+        // Paso 1: armar la consulta base. Solo se consideran tratamientos con precio y no
+        // cancelados, que son los que pueden generar pagos.
         IQueryable<TratamientoRealizado> query = dbContext.TratamientosRealizados
             .AsNoTracking()
-            .Where(treatment => treatment.Precio > 0);
+            .Where(treatment => treatment.Precio > 0 && treatment.Estado != EstadoTratamiento.Cancelado);
 
         // Paso 2: filtro por paciente, por ejemplo cuando se llega desde /pagos?paciente=12.
         if (pacienteId.HasValue)

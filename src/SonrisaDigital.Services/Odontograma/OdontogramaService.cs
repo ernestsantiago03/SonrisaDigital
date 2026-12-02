@@ -1,5 +1,6 @@
 using SonrisaDigital.Data.Common;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using SonrisaDigital.Data.Entities;
 using SonrisaDigital.Data.Repositories;
 using SonrisaDigital.Services.Autenticacion;
@@ -243,30 +244,7 @@ public sealed class OdontogramaService(
         // puede guardar como él mismo; un administrador sin perfil debe elegir uno activo.
         var odontologoFirmanteId = await ResolverOdontologoFirmanteAsync(odontologoId, cancellationToken);
 
-        // Paso 3: buscar si ya existe un registro de esa pieza para ese paciente.
-        var record = await repository.GetRecordAsync(pacienteId, piezaDentalId, cancellationToken);
-        EstadoOdontograma? estadoAnterior = record?.Estado;
-
-        // Paso 4: si no existe, se crea la fila nueva (primera vez que se toca la pieza).
-        if (record is null)
-        {
-            record = new RegistroOdontograma
-            {
-                PacienteId = pacienteId,
-                PiezaDentalId = piezaDentalId,
-                OdontologoId = odontologoFirmanteId
-            };
-            await repository.AddAsync(record, cancellationToken);
-        }
-
-        // Paso 5: escribir los datos nuevos en la fila (sirve igual para la nueva y para la
-        // que ya existía). Las observaciones vacías se guardan como null.
-        record.Estado = estado;
-        record.Observaciones = string.IsNullOrWhiteSpace(observaciones) ? null : observaciones.Trim();
-        record.OdontologoId = odontologoFirmanteId;
-        record.FechaModificacion = DateTime.UtcNow;
-
-        // Paso 6: conseguir los nombres para el texto de la auditoría (paciente y pieza).
+        // Paso 3: conseguir los nombres para el texto de la auditoría (paciente y pieza).
         // La pieza sale de la misma caché que usa la pantalla; el paciente es dato
         // clínico y se consulta directamente.
         var paciente = await pacienteRepository.GetByIdAsync(pacienteId, cancellationToken);
@@ -282,26 +260,63 @@ public sealed class OdontogramaService(
             : $"{paciente.Nombres} {paciente.Apellidos}".Trim();
         var numeroPieza = string.IsNullOrWhiteSpace(pieza?.NumeroFDI) ? piezaDentalId.ToString() : pieza!.NumeroFDI;
 
-        // Paso 7: guardar el registro y la auditoría JUNTOS en una sola operación.
-        // El repositorio completa el EntidadId después de guardar la pieza, para que
-        // una fila nueva no quede auditada con Id 0 (ODO-03).
-        await repository.SaveChangesWithAuditAsync(record, new RegistroAuditoria
+        // Paso 4: buscar el registro de la pieza, crearlo si es la primera vez y guardar
+        // el registro, la auditoría y el historial JUNTOS en una sola operación.
+        // Si otro guardado creó la misma pieza al mismo tiempo, el índice único rechaza
+        // esta inserción; entonces se repite una vez y la fila ya existente se actualiza.
+        for (var intento = 1; ; intento++)
         {
-            UsuarioId = userId,
-            Accion = "Modificó",
-            Modulo = "Odontograma",
-            Entidad = nameof(RegistroOdontograma),
-            Descripcion = $"Actualizó la pieza dental {numeroPieza} del paciente {nombrePaciente}."
-        }, new HistorialOdontograma
-        {
-            PacienteId = pacienteId,
-            PiezaDentalId = piezaDentalId,
-            EstadoAnterior = estadoAnterior,
-            EstadoNuevo = estado,
-            Observaciones = record.Observaciones,
-            OdontologoId = odontologoFirmanteId,
-            FechaHora = record.FechaModificacion
-        }, cancellationToken);
+            var record = await repository.GetRecordAsync(pacienteId, piezaDentalId, cancellationToken);
+            var estadoAnterior = record?.Estado;
+            var esNuevo = record is null;
+
+            if (record is null)
+            {
+                record = new RegistroOdontograma
+                {
+                    PacienteId = pacienteId,
+                    PiezaDentalId = piezaDentalId,
+                    OdontologoId = odontologoFirmanteId
+                };
+                await repository.AddAsync(record, cancellationToken);
+            }
+
+            // Escribir los datos nuevos (sirve igual para la fila nueva y para la existente).
+            // Las observaciones vacías se guardan como null.
+            record.Estado = estado;
+            record.Observaciones = string.IsNullOrWhiteSpace(observaciones) ? null : observaciones.Trim();
+            record.OdontologoId = odontologoFirmanteId;
+            record.FechaModificacion = DateTime.UtcNow;
+
+            try
+            {
+                // El repositorio completa el EntidadId después de guardar la pieza, para que
+                // una fila nueva no quede auditada con Id 0 (ODO-03).
+                await repository.SaveChangesWithAuditAsync(record, new RegistroAuditoria
+                {
+                    UsuarioId = userId,
+                    Accion = "Modificó",
+                    Modulo = "Odontograma",
+                    Entidad = nameof(RegistroOdontograma),
+                    Descripcion = $"Actualizó la pieza dental {numeroPieza} del paciente {nombrePaciente}."
+                }, new HistorialOdontograma
+                {
+                    PacienteId = pacienteId,
+                    PiezaDentalId = piezaDentalId,
+                    EstadoAnterior = estadoAnterior,
+                    EstadoNuevo = estado,
+                    Observaciones = record.Observaciones,
+                    OdontologoId = odontologoFirmanteId,
+                    FechaHora = record.FechaModificacion
+                }, cancellationToken);
+                return;
+            }
+            catch (DbUpdateException) when (esNuevo && intento == 1)
+            {
+                // Otro guardado creó la pieza entre la lectura y la inserción: se repite
+                // una vez, ahora como actualización de esa fila.
+            }
+        }
     }
 
     // =========================================================================================

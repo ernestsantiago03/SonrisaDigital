@@ -127,8 +127,8 @@ public sealed class ReporteRepository(ApplicationDbContext dbContext) : IReporte
     {
         var query = dbContext.TratamientosRealizados
             .AsNoTracking()
-            // Solo los tratamientos con precio pueden tener saldo pendiente.
-            .Where(tratamiento => tratamiento.Precio > 0);
+            // Solo los tratamientos con precio y no cancelados pueden tener saldo pendiente.
+            .Where(tratamiento => tratamiento.Precio > 0 && tratamiento.Estado != EstadoTratamiento.Cancelado);
 
         if (odontologoId.HasValue)
         {
