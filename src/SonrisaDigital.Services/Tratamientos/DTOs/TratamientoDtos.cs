@@ -80,6 +80,13 @@ public sealed record TratamientoRealizadoDetalleDto(
 /// <summary>Consulta de un paciente, para elegir en qué consulta se realizó un tratamiento.</summary>
 public sealed record ConsultaOptionDto(int Id, DateOnly Fecha, string Motivo);
 
+/// <summary>
+/// Un tratamiento del plan de una consulta clínica con el monto acordado para ese paciente.
+/// Si <see cref="Precio"/> viene vacío o no es mayor que cero, se usa el precio base del
+/// catálogo (así se comportaban los planes antes de que la pantalla permitiera el monto).
+/// </summary>
+public sealed record TratamientoPlanItemDto(int TratamientoId, decimal? Precio);
+
 /// <summary>Datos del formulario "Registrar / Editar tratamiento realizado".</summary>
 public sealed class TratamientoRealizadoFormDto
 {
