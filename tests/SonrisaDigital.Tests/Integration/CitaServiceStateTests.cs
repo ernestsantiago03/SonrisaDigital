@@ -186,6 +186,39 @@ public sealed class CitaServiceStateTests(SqlServerFixture fixture)
     }
 
     [Fact]
+    public async Task UpdateAsyncNoPermiteMoverUnaCitaAUnaFechaPasada()
+    {
+        await using var db = fixture.CreateContext();
+        var cita = await CrearCitaAsync(db);
+        cita.Fecha = new DateOnly(2020, 1, 6);
+        await db.SaveChangesAsync();
+        var servicio = CrearServicio(db);
+
+        var modelo = ModeloDesde(cita);
+        modelo.HoraInicio = new TimeOnly(10, 0);
+        modelo.HoraFin = new TimeOnly(10, 30);
+
+        var excepcion = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => servicio.UpdateAsync(modelo));
+
+        Assert.Equal("No se pueden agendar citas en fechas pasadas.", excepcion.Message);
+    }
+
+    [Fact]
+    public async Task UpdateAsyncPermiteEditarUnaCitaPasadaSinCambiarSuHora()
+    {
+        await using var db = fixture.CreateContext();
+        var cita = await CrearCitaAsync(db);
+        cita.Fecha = new DateOnly(2020, 1, 6);
+        await db.SaveChangesAsync();
+        var servicio = CrearServicio(db);
+
+        var modelo = ModeloDesde(cita);
+
+        await servicio.UpdateAsync(modelo);
+    }
+
+    [Fact]
     public async Task RecepcionistaNoPuedeEditarUnaCitaConfirmada()
     {
         await using var db = fixture.CreateContext();

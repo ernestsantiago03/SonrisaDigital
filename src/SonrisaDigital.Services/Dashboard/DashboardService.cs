@@ -59,15 +59,15 @@ public sealed class DashboardService(
     }
 
     /// <summary>
-    /// Totales de cobro de la clínica para la tarjeta "Pagos pendientes" del Inicio. Solo exige una
-    /// sesión: el detalle de pagos (módulo Pagos) sigue protegido por Pagos.Ver.
+    /// Totales de cobro de la clínica para la tarjeta "Pagos pendientes" del Inicio. Exige Pagos.Ver,
+    /// igual que el resto de cifras de cobro.
     /// </summary>
     public async Task<PagosResumenDto> GetResumenPagosAsync(CancellationToken cancellationToken = default)
     {
-        if (currentUserService.Principal?.Identity?.IsAuthenticated != true)
-        {
-            throw new UnauthorizedAccessException("Debes iniciar sesión para ver el resumen de pagos.");
-        }
+        await authorizationService.AsegurarPermisoAsync(
+            currentUserService,
+            "Pagos.Ver",
+            "No tienes permiso para consultar pagos.");
 
         var totales = await pagoRepository.GetTotalesAsync(cancellationToken);
 

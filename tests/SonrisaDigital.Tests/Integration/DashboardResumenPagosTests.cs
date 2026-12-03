@@ -6,14 +6,14 @@ using SonrisaDigital.Tests.Support;
 namespace SonrisaDigital.Tests.Integration;
 
 /// <summary>
-/// La tarjeta "Pagos pendientes" del Inicio se ve con cualquier sesión, aunque el usuario no tenga
-/// el permiso Pagos.Ver. Sin sesión, sigue negándose.
+/// La tarjeta "Pagos pendientes" del Inicio muestra totales de cobro, así que exige Pagos.Ver.
+/// Sin ese permiso, el resumen se niega.
 /// </summary>
 public sealed class DashboardResumenPagosTests(SqlServerFixture fixture)
     : IClassFixture<SqlServerFixture>
 {
     [Fact]
-    public async Task ElResumenDePagosNoRequiereElPermisoDePagos()
+    public async Task ElResumenDePagosRequiereElPermisoDePagos()
     {
         await using var db = fixture.CreateContext();
         var servicio = new DashboardService(
@@ -24,13 +24,12 @@ public sealed class DashboardResumenPagosTests(SqlServerFixture fixture)
             currentUserService: TestSession.Crear(),
             authorizationService: new FakeAuthorizationService(permitir: false));
 
-        var resumen = await servicio.GetResumenPagosAsync();
-
-        Assert.NotNull(resumen);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => servicio.GetResumenPagosAsync());
     }
 
     [Fact]
-    public async Task SinSesionNoSeEntregaElResumenDePagos()
+    public async Task ConPermisoDePagosSeEntregaElResumen()
     {
         await using var db = fixture.CreateContext();
         var servicio = new DashboardService(
@@ -38,10 +37,11 @@ public sealed class DashboardResumenPagosTests(SqlServerFixture fixture)
             odontologoRepository: null!,
             pagoRepository: new PagoRepository(db),
             reporteRepository: new ReporteRepository(db),
-            currentUserService: new CurrentUserService(),
+            currentUserService: TestSession.Crear(),
             authorizationService: new FakeAuthorizationService());
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(
-            () => servicio.GetResumenPagosAsync());
+        var resumen = await servicio.GetResumenPagosAsync();
+
+        Assert.NotNull(resumen);
     }
 }

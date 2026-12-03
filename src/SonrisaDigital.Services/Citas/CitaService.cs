@@ -246,6 +246,13 @@ public sealed class CitaService(
                 if (odontologo.Estado != EstadoRegistro.Activo)
                     throw new InvalidOperationException("El odontólogo debe estar activo para agendar citas.");
 
+                // Mover la hora a un momento que ya pasó no está permitido. Si la hora de inicio no
+                // cambia, una cita que ya empezó puede seguir editándose (por ejemplo, el odontólogo).
+                if (model.HoraInicio != cita.HoraInicio)
+                {
+                    ValidarNoEsPasada(model, RelojNegocio.Ahora());
+                }
+
                 var conflicto = await repository.BuscarConflictoAsync(
                     model.OdontologoId,
                     cita.PacienteId,

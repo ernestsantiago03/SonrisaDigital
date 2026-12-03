@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SonrisaDigital.Data;
 using SonrisaDigital.Data.Common;
 using SonrisaDigital.Data.Entities;
@@ -26,7 +27,8 @@ public sealed class ArchivoPacienteService(
     IArchivoStorage storage,
     IAuditoriaService auditoriaService,
     ICurrentUserService currentUserService,
-    IAuthorizationService authorizationService) : IArchivoPacienteService
+    IAuthorizationService authorizationService,
+    ILogger<ArchivoPacienteService> logger) : IArchivoPacienteService
 {
     private const string Modulo = "Archivos del paciente";
     private const int MaxDescripcion = 300;
@@ -191,7 +193,18 @@ public sealed class ArchivoPacienteService(
             return null;
         }
 
-        var datos = await storage.LeerAsync(miniatura ? archivo.ClaveMiniatura : archivo.ClaveArchivo, cancellationToken);
+        byte[] datos;
+        try
+        {
+            datos = await storage.LeerAsync(miniatura ? archivo.ClaveMiniatura : archivo.ClaveArchivo, cancellationToken);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            // El registro existe pero el archivo físico se perdió: se responde como no encontrado.
+            logger.LogError(ex, "Falta el archivo físico del registro {ArchivoId}.", archivoId);
+            return null;
+        }
+
         return miniatura
             ? new ArchivoPacienteContenido(datos, "image/jpeg", archivo.NombreOriginal)
             : new ArchivoPacienteContenido(datos, archivo.TipoContenido, archivo.NombreOriginal);
@@ -260,9 +273,22 @@ public sealed class ArchivoPacienteService(
                 cancellationToken);
         }, cancellationToken);
 
-        // El registro ya no existe; ahora se liberan los archivos físicos.
-        storage.Eliminar(claveArchivo);
-        storage.Eliminar(claveMiniatura);
+        // El registro ya no existe; ahora se liberan los archivos físicos. Si el disco falla aquí,
+        // la eliminación ya quedó confirmada en la base: no se devuelve error, solo se deja constancia.
+        EliminarFisico(archivoId, claveArchivo);
+        EliminarFisico(archivoId, claveMiniatura);
+    }
+
+    private void EliminarFisico(int archivoId, string clave)
+    {
+        try
+        {
+            storage.Eliminar(clave);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(ex, "No se pudo borrar el archivo físico {Clave} del registro {ArchivoId}.", clave, archivoId);
+        }
     }
 
     private static ArchivoPacienteDto ToDto(ArchivoPaciente archivo) =>
