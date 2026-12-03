@@ -1,4 +1,5 @@
 @page "/404"
+@layout ErrorLayout
 @attribute [AllowAnonymous]
 @attribute [ExcludeFromInteractiveRouting]
 
@@ -18,7 +19,8 @@
        Program.cs trae al usuario hasta aqui, conservando el codigo 404.
 
    ¿Como se lee?
-     Es una linea: se dibuja el componente compartido.
+     Es una linea: se dibuja el componente compartido. Usa ErrorLayout (sin
+     barra lateral) para que el video ocupe toda la pantalla del equipo.
    ============================================================================ *@
 
 <PaginaNoEncontrada />

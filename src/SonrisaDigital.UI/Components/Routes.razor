@@ -10,9 +10,9 @@
     <NotFound>
         @* Cuando la direccion mala se alcanza NAVEGANDO DENTRO DE LA APP
            (un enlace roto, por ejemplo) no pasa por el servidor: lo resuelve
-           este router. Aqui se muestra la misma pantalla 404, con el mismo
-           Layout (la barra lateral del sistema). *@
-        <LayoutView Layout="typeof(MainLayout)">
+           este router. Se muestra la misma pantalla 404 y el mismo layout de
+           error (sin barra lateral) para que el video cubra todo el viewport. *@
+        <LayoutView Layout="typeof(ErrorLayout)">
             <PaginaNoEncontrada />
         </LayoutView>
     </NotFound>

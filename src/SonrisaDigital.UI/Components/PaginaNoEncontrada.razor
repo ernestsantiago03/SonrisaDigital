@@ -1,38 +1,74 @@
 @* ============================================================================
-   COMPONENTE: "No encontramos esta pagina" (error 404) - la parte visual
+   COMPONENTE: "No encontramos esta pagina" (error 404) - pantalla completa
 
    ¿Que hace?
      Es la pantalla que ve el usuario cuando la direccion que abrio NO existe.
-     Antes el sistema no mostraba nada (pantalla en blanco); ahora muestra la
-     ilustracion con el boton para volver al inicio.
+     Ahora ocupa TODO el viewport: el video corre de fondo y el texto (404,
+     mensaje y boton) se dibuja en HTML real encima, para que se lea nitido en
+     cualquier pantalla y el boton sea de verdad clicable.
 
    ¿Donde se usa? (por eso esta aparte: los dos lugares muestran LO MISMO)
-     1. Pages/Error/Pagina404.razor -> cuando la direccion se escribe directo en
-        el navegador (Program.cs manda las direcciones malas a /404).
+     1. Pages/Error/Pagina404.razor -> cuando la direccion se escribe directo
+        en el navegador (Program.cs manda las direcciones malas a /404).
      2. Components/Routes.razor     -> cuando la direccion mala se alcanza
         navegando dentro de la aplicacion (un enlace roto, por ejemplo).
 
    ¿Como se lee este archivo?
-     Solo hay markup: la imagen y un enlace transparente ENCIMA del boton
-     "Volver al inicio" que ya viene dibujado en la imagen, para que ese boton
-     responda al clic. Los estilos estan en PaginaNoEncontrada.razor.css.
+     - .notfound-video  -> el loop de fondo (mudo, sin controles).
+     - .notfound-poster -> imagen fija de respaldo: se ve mientras carga el
+        video y tambien si el usuario pidio "reducir movimiento".
+     - .notfound-scrim  -> degradado suave que garantiza contraste del texto.
+     - .notfound-panel  -> el contenido real (texto + boton) a la derecha.
 
-   ¿Como cambio la imagen?
-     Reemplaza el archivo wwwroot/images/404.png por el tuyo (mismo nombre).
-     Si en tu imagen el boton esta en otro lugar, ajusta los porcentajes de la
-     clase .notfound-art-action en PaginaNoEncontrada.razor.css.
+   ¿Como cambio el video?
+     Reemplaza wwwroot/videos/404.mp4 (y su imagen fija 404-poster.png) por los
+     tuyos, conservando los nombres. Los estilos estan en
+     PaginaNoEncontrada.razor.css.
    ============================================================================ *@
 
 <PageTitle>Página no encontrada · Sonrisa Digital</PageTitle>
 
-<div class="notfound-wrap">
-    <div class="notfound-art">
-        @* La ilustracion completa: el 404, el mensaje y el boton "Volver al inicio". *@
-        <img src="images/404.png" alt="404: la página que buscas no está en su lugar" />
+<div class="notfound-screen">
+    @* Imagen fija: respaldo de carga y de "reducir movimiento". *@
+    <img class="notfound-poster" src="images/404-poster.png" alt="" aria-hidden="true" />
 
-        @* Enlace invisible COLOCADO ENCIMA del boton dibujado. Las medidas
-           (left/top/ancho/alto) se sacaron midiendo el boton pixel a pixel
-           dentro de la imagen, por eso queda justo encima. *@
-        <a class="notfound-art-action" href="/" aria-label="Volver al inicio" title="Volver al inicio"></a>
+    @* Video decorativo: el texto accesible va en el panel de abajo. *@
+    <video class="notfound-video"
+           autoplay
+           muted
+           loop
+           playsinline
+           preload="auto"
+           disablepictureinpicture
+           aria-hidden="true"
+           tabindex="-1">
+        <source src="videos/404.mp4" type="video/mp4" />
+    </video>
+
+    <div class="notfound-scrim" aria-hidden="true"></div>
+
+    <div class="notfound-panel">
+        <div class="notfound-copy">
+            <p class="notfound-eyebrow">Error 404</p>
+
+            @* El numero es decorativo: el titulo accesible es el h1. *@
+            <div class="notfound-code" aria-hidden="true">4<span>0</span>4</div>
+
+            <h1 class="notfound-title">¡Ups! Página no encontrada</h1>
+
+            <p class="notfound-text">
+                Parece que la pieza que buscas no está en su lugar.
+                Pero no te preocupes: puedes volver al inicio y seguir cuidando sonrisas.
+            </p>
+
+            <a class="notfound-cta" href="/">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M3 10.5 12 3l9 7.5" />
+                    <path d="M5 9.6V21h14V9.6" />
+                    <path d="M9.5 21v-6.5h5V21" />
+                </svg>
+                Volver al inicio
+            </a>
+        </div>
     </div>
 </div>

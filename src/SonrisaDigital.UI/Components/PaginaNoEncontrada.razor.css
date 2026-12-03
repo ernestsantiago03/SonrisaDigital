@@ -1,67 +1,238 @@
 /* ============================================================================
-   ESTILOS de la pantalla 404
+   ESTILOS de la pantalla 404 a pantalla completa
 
-   Objetivo:
-     1. Que la imagen ocupe TODO el espacio disponible (sin el hueco blanco
-        que dejaba antes).
-     2. Que cuando la pantalla se haga mas chica (o la ventana sea baja),
-        la imagen se contRAYga sin cortarse ni deformarse.
-     3. Que el enlace transparente encima del boton siga cayendo en el mismo
-        lugar, sin importar el tamano.
+   Capas (de atras hacia adelante):
+     1. .notfound-screen  -> lienzo del tamano exacto de la ventana.
+     2. .notfound-poster  -> imagen fija de respaldo.
+     3. .notfound-video   -> loop decorativo (object-fit: cover).
+     4. .notfound-scrim   -> degradado que da contraste al texto.
+     5. .notfound-panel   -> texto y boton reales, alineados a la derecha.
+
+   El video cubre TODO el equipo (laptop, tablet o movil). Con object-fit:
+   cover se recorta lo que sobra en vez de deformarse; object-position deja
+   al personaje (que va a la izquierda del video) dentro del encuadre.
    ============================================================================ */
 
-/* Caja que ocupa todo el alto del area de contenido y centra la imagen */
-.notfound-wrap {
+.notfound-screen {
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
-    justify-content: center;
-    min-height: 100%;
+    justify-content: flex-end;
+    min-height: 100vh;   /* respaldo para navegadores sin dvh */
+    min-height: 100dvh;
+    overflow: hidden;
+    background: #eef4ff;
 }
 
-/* Aqui esta el truco del "llena pero se contrae":
-   el ancho es el MENOR entre dos limites (min), asi que siempre cabe:
-
-     - 100% ................. el ancho disponible.
-     - (100dvh - 36px) * proporcion
-          100dvh es el alto de la ventana y los 36px son los 18px de margen
-          que el sistema pone arriba y abajo del area de contenido. Multiplicado
-          por la proporcion de la imagen (1264 de ancho x 843 de alto) da el
-          ancho maximo que permite el alto disponible.
-
-   Cuando la ventana es ancha y baja, gana el segundo limite y la imagen queda
-   centrada con aire a los lados. Cuando la ventana es angosta, gana el primero
-   y la imagen ocupa todo el ancho. Nunca se corta ni se estira.
-
-   aspect-ratio conserva la proporcion exacta de la imagen: es lo que hace que
-   los porcentajes del enlace del boton (.notfound-art-action) sigan cuadrando. */
-.notfound-art {
-    position: relative;
-    width: min(100%, calc((100dvh - 36px) * 1264 / 843));
-    aspect-ratio: 1264 / 843;
-}
-
-.notfound-art img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 10px;
-}
-
-/* Enlace transparente encima del boton "Volver al inicio" de la imagen.
-   Los porcentajes salen de medir el boton dentro del PNG:
-   el boton esta en x 737..965  y  y 536..592  (imagen de 1264 x 843). */
-.notfound-art-action {
+/* Imagen fija: se ve mientras el video carga y si el usuario pidio
+   "reducir movimiento" (ver el final del archivo). */
+.notfound-poster,
+.notfound-video {
     position: absolute;
-    left: 58%;
-    top: 63.3%;
-    width: 18.6%;
-    height: 7.3%;
-    border-radius: 999px;
-    cursor: pointer;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 32% center;
 }
 
-/* Al pasar el mouse se oscurece un poco el boton (asi se siente cliqueable) */
-.notfound-art-action:hover { background: rgba(15, 23, 42, .08); }
+.notfound-poster {
+    z-index: -3;
+}
 
-/* Cuando se navega con el teclado (Tab) se marca el boton */
-.notfound-art-action:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.notfound-video {
+    z-index: -2;
+}
+
+/* Velo suave: opaco a la derecha (donde vive el texto) y transparente a la
+   izquierda (donde esta el personaje), para que la animacion se disfrute. */
+.notfound-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        90deg,
+        rgba(238, 244, 255, 0) 0%,
+        rgba(238, 244, 255, 0) 38%,
+        rgba(238, 244, 255, 0.42) 58%,
+        rgba(238, 244, 255, 0.84) 76%,
+        #eef4ff 94%
+    );
+}
+
+.notfound-panel {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: 1560px;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 3vw, 3rem);
+    padding-right: clamp(1.5rem, 6vw, 6rem);
+}
+
+.notfound-copy {
+    width: min(100%, 34rem);
+}
+
+.notfound-eyebrow {
+    margin: 0 0 0.35rem;
+    color: #2563eb;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.notfound-code {
+    margin: 0;
+    color: #1d4ed8;
+    font-size: clamp(5rem, 11vw, 9.5rem);
+    font-weight: 800;
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+    text-shadow: 0 12px 32px rgba(29, 78, 216, 0.18);
+}
+
+/* El cero central lleva un tono mas claro para dar profundidad al numero. */
+.notfound-code span {
+    color: #3b82f6;
+}
+
+.notfound-title {
+    margin: 0.55rem 0 0.7rem;
+    color: #0f2a5c;
+    font-size: clamp(1.55rem, 2.4vw, 2.2rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+
+.notfound-text {
+    max-width: 32rem;
+    margin: 0;
+    color: #334155;
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.notfound-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 52px;
+    margin-top: 1.6rem;
+    padding: 0 1.6rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.notfound-cta svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.notfound-cta:hover {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px rgba(2, 132, 199, 0.36);
+}
+
+.notfound-cta:active {
+    transform: translateY(0);
+}
+
+.notfound-cta:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 3px;
+}
+
+/* ----------------------------------------------------------------------------
+   Tablet y movil: el video se queda como franja superior y el texto va debajo,
+   sobre fondo solido. Un 16:9 recortado a pantalla completa vertical agranda
+   demasiado al personaje y el texto quedaria encima de su cara.
+   ---------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+    .notfound-screen {
+        align-items: flex-end;
+    }
+
+    .notfound-poster,
+    .notfound-video {
+        inset: 0 0 auto 0;
+        height: min(56dvh, 560px);
+        object-position: 27% center;
+    }
+
+    .notfound-panel {
+        justify-content: flex-start;
+        width: 100%;
+        padding: 1.25rem;
+        padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    }
+
+    .notfound-copy {
+        width: 100%;
+    }
+
+    .notfound-scrim {
+        background: linear-gradient(
+            180deg,
+            rgba(238, 244, 255, 0) 0%,
+            rgba(238, 244, 255, 0) 30%,
+            rgba(238, 244, 255, 0.55) 44%,
+            #eef4ff 55%,
+            #eef4ff 100%
+        );
+    }
+
+    .notfound-code {
+        font-size: clamp(3.5rem, 18vw, 6rem);
+    }
+
+    .notfound-title {
+        font-size: clamp(1.4rem, 5.5vw, 1.9rem);
+    }
+
+    .notfound-text {
+        font-size: 0.95rem;
+    }
+}
+
+/* Moviles acostados o ventanas muy bajas: menos aire, mismo mensaje. */
+@media (max-height: 560px) and (min-width: 900px) {
+    .notfound-code {
+        font-size: clamp(3.5rem, 8vh, 6rem);
+    }
+
+    .notfound-cta {
+        min-height: 46px;
+        margin-top: 1rem;
+    }
+}
+
+/* Accesibilidad: si el usuario pidio reducir movimiento, se oculta el video
+   y queda la imagen fija (misma escena, sin animacion). */
+@media (prefers-reduced-motion: reduce) {
+    .notfound-video {
+        display: none;
+    }
+
+    .notfound-cta {
+        transition: none;
+    }
+}
