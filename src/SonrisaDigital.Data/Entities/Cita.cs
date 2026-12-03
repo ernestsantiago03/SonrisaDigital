@@ -17,8 +17,8 @@ public class Cita : IPerteneceAClinica
     public string? Observaciones { get; set; }
     public EstadoCita Estado { get; set; } = EstadoCita.Programada;
 
-    // Se inicializa automáticamente con la hora exacta de República Dominicana
-    public DateTime FechaCreacion { get; set; } = RelojNegocio.Ahora();
+    // Se guarda en UTC como el resto de marcas de creación; la pantalla la convierte a la hora del negocio.
+    public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
     public DateTime? FechaModificacion { get; set; }
 
     public Paciente Paciente { get; set; } = null!;
