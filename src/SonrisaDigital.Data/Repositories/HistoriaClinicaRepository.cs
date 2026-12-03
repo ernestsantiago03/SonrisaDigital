@@ -176,4 +176,11 @@ public sealed class HistoriaClinicaRepository(ApplicationDbContext dbContext) : 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
         // Aquí es donde de verdad se ejecutan los INSERT / UPDATE acumulados.
         dbContext.SaveChangesAsync(cancellationToken);
+
+    /// <summary>
+    /// Deja la historia fuera del contexto. Se usa cuando su INSERT falló (por ejemplo, porque
+    /// otra operación ya creó la historia del mismo paciente).
+    /// </summary>
+    public void DescartarPendiente(HistoriaClinica historia) =>
+        dbContext.Entry(historia).State = EntityState.Detached;
 }

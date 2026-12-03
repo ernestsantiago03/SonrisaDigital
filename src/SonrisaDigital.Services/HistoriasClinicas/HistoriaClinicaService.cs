@@ -1,5 +1,6 @@
 using SonrisaDigital.Data.Common;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using SonrisaDigital.Data.Entities;
 using SonrisaDigital.Data.Repositories;
 using SonrisaDigital.Data.Tiempo;
@@ -517,9 +518,26 @@ public sealed class HistoriaClinicaService(
             FechaCreacion = DateTime.UtcNow
         };
         await repository.AddAsync(historia, cancellationToken);
-        await repository.SaveChangesAsync(cancellationToken);
 
-        return historia;
+        try
+        {
+            await repository.SaveChangesAsync(cancellationToken);
+            return historia;
+        }
+        catch (DbUpdateException)
+        {
+            // Otra operación creó la historia de este paciente entre la lectura y el guardado
+            // (índice único en PacienteId). Se descarta la fila propia y se usa la existente.
+            repository.DescartarPendiente(historia);
+
+            var existente = await repository.GetByPatientAsync(pacienteId, cancellationToken);
+            if (existente is null)
+            {
+                throw;
+            }
+
+            return existente;
+        }
     }
 
     /// <summary>
