@@ -2,6 +2,7 @@ using System.Runtime.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 using SonrisaDigital.Data;
 using SonrisaDigital.Data.Entities;
 using SonrisaDigital.Data.Tiempo;
@@ -103,6 +104,22 @@ public sealed class ArchivoPacienteServiceTests(SqlServerFixture fixture)
         }
     }
 
+    [Fact]
+    public async Task ArchivoConElFisicoPerdidoDevuelveNoEncontradoEnLugarDeError()
+    {
+        if (!ImagenArchivoTests.RequerirWindows()) return;
+        await using var db = fixture.CreateContext();
+        var usuarioId = (await TestData.AsegurarUsuarioAsync(db, $"archivos-{Guid.NewGuid():N}")).Id;
+        var paciente = await TestData.CrearPacienteAsync(db);
+        var servicio = CrearServicio(db, TestSession.Crear(usuarioId, RolesSonrisaDigital.Dueno), new FakeAuthorizationService());
+
+        var subido = await servicio.SubirAsync(paciente.Id, "panoramica.jpg", ImagenArchivoTests.CrearJpg(), RelojNegocio.HoyDateOnly(), null);
+        var clave = await db.ArchivosPaciente.AsNoTracking().Where(item => item.Id == subido.Id).Select(item => item.ClaveArchivo).SingleAsync();
+        File.Delete(Path.Combine(_directorio, clave));
+
+        Assert.Null(await servicio.ObtenerContenidoAsync(subido.Id));
+    }
+
     private ArchivoPacienteService CrearServicio(
         ApplicationDbContext db,
         ICurrentUserService sesion,
@@ -118,6 +135,7 @@ public sealed class ArchivoPacienteServiceTests(SqlServerFixture fixture)
             new ArchivoStorage(configuracion),
             new FakeAuditoriaService(),
             sesion,
-            autorizacion);
+            autorizacion,
+            NullLogger<ArchivoPacienteService>.Instance);
     }
 }
