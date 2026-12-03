@@ -369,7 +369,8 @@ public sealed class ReporteService(
                 "La fecha final no puede ser anterior a la fecha inicial.");
         }
 
-        if (filtro.Hasta.DayNumber - filtro.Desde.DayNumber > RangoMaximoDias)
+        // El rango incluye ambos días: del 1 al 366 de un mismo año cuenta 366 días.
+        if (filtro.Hasta.DayNumber - filtro.Desde.DayNumber + 1 > RangoMaximoDias)
         {
             throw new ArgumentException(
                 $"El rango del reporte no puede superar los {RangoMaximoDias} días.");

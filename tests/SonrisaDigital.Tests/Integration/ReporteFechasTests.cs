@@ -107,6 +107,37 @@ public sealed class ReporteFechasTests(SqlServerFixture fixture) : IClassFixture
         Assert.Contains("366", excepcion.Message);
     }
 
+    [Fact]
+    public async Task UnRangoDeExactamente366DiasSeAceptaYUnoDe367SeRechaza()
+    {
+        var desde = new DateOnly(2036, 1, 1);
+        await using var db = fixture.CreateContext();
+        var servicio = new ReporteService(
+            new ReporteRepository(db),
+            TestSession.Crear(),
+            new FakeAuthorizationService());
+
+        var resumen = await servicio.GetResumenAsync(new ReporteFiltroDto(desde, desde.AddDays(365)));
+        Assert.NotNull(resumen);
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => servicio.GetResumenAsync(new ReporteFiltroDto(desde, desde.AddDays(366))));
+    }
+
+    [Fact]
+    public async Task UnaPaginaFueraDeRangoMuestraLaUltimaDelHistorial()
+    {
+        await CrearPagoAsync(new DateOnly(2036, 2, 2));
+
+        await using var db = fixture.CreateContext();
+        var repositorio = new PagoRepository(db);
+
+        var resultado = await repositorio.GetHistorialPagedAsync(page: 100000, pageSize: 10);
+
+        Assert.Equal(resultado.TotalPages, resultado.Page);
+        Assert.NotEmpty(resultado.Items);
+    }
+
     private async Task CrearPacienteRegistradoAsync(DateTime fechaRegistroUtc)
     {
         await using var db = fixture.CreateContext();

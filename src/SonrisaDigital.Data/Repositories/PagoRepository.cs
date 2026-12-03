@@ -259,6 +259,10 @@ public sealed class PagoRepository(ApplicationDbContext dbContext) : IPagoReposi
             .AsNoTracking()
             .CountAsync(cancellationToken);
 
+        // Si la página pedida ya no existe (por ejemplo, tras borrar pagos), se muestra la última.
+        var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+        page = Math.Min(page, totalPages);
+
         var items = await dbContext.Pagos
             .AsNoTracking()
             // De cada pago se sube hasta su tratamiento, y de ahí hasta el paciente.
