@@ -60,4 +60,10 @@ public interface IHistoriaClinicaRepository
 
     /// <summary>Aplica en la base de datos todos los cambios pendientes.</summary>
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Quita de los cambios pendientes una historia que no se pudo guardar, para que no se
+    /// vuelva a intentar insertar en el siguiente guardado.
+    /// </summary>
+    void DescartarPendiente(HistoriaClinica historia);
 }
