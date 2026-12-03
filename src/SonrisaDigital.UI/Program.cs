@@ -1115,6 +1115,13 @@ app.MapGet("/archivos/{archivoId:int}", async (
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+// Cualquier direccion que no exista termina aqui. El endpoint responde 404 sin
+// cuerpo y UseStatusCodePagesWithReExecute lo convierte en la pantalla /404.
+// Se marca AllowAnonymous a proposito: la politica de respaldo exige sesion y,
+// sin esto, a quien no ha iniciado sesion se le mandaria al login y el 404
+// nunca apareceria (que es justo el caso de una URL mal escrita).
+app.MapFallback(() => Results.NotFound()).AllowAnonymous();
+
 app.Run();
 
 static async Task<bool> AntiforgeryValidoAsync(

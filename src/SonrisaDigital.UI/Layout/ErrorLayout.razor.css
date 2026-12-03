@@ -1,0 +1,5 @@
+/* El layout de error es solo el lienzo: la pantalla 404 se dibuja encima. */
+.error-shell {
+    min-height: 100dvh;
+    background: #eef4ff;
+}

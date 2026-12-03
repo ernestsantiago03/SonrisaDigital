@@ -1,0 +1,21 @@
+@inherits LayoutComponentBase
+
+@* ============================================================================
+   LAYOUT: pantallas de error a pantalla completa
+
+   ¿Que hace?
+     Quita la barra lateral y el area de contenido del sistema para que la
+     pantalla 404 pueda ocupar TODO el viewport (como una pantalla de marca).
+
+   ¿Donde se usa?
+     - Pages/Error/Pagina404.razor -> cuando la direccion se escribe directo.
+     - Components/Routes.razor     -> <NotFound>, al navegar dentro de la app.
+
+   Lo que NO se pierde:
+     app.css, theme.css, las fuentes y blazor.web.js se cargan desde App.razor,
+     no desde el layout. Por eso el 404 conserva la identidad visual completa.
+   ============================================================================ *@
+
+<div class="error-shell">
+    @Body
+</div>
